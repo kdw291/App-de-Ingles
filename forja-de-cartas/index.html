@@ -141,6 +141,8 @@ tr.cur td{background:color-mix(in srgb,var(--elx) 14%,transparent);font-weight:8
 .slot small{color:var(--mute);font-weight:700}.slot select{min-height:44px;font-size:15px;padding:6px 8px}
 .slot.mine{border:2px solid var(--elx)}.slot.mine b{font-size:17px}.slot .e{font-family:"Lilita One";color:var(--elx)}
 #deckStats .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.themeb{background:rgba(255,255,255,.16);box-shadow:none;border:1.5px solid rgba(255,255,255,.4)}
+.collbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.collbar>div{flex:1 1 200px;max-width:320px}
 .hide{display:none!important}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 footer{font-size:13px;color:var(--mute)}
@@ -148,7 +150,7 @@ footer{font-size:13px;color:var(--mute)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Forja de Cartas</h1>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Forja de Cartas</h1><button type="button" id="b-theme" class="themeb">Tema: automático</button></div>
   <p>Diseñá tu propia carta estilo Clash Royale, mirá cómo escala por nivel, ponela a pelear, armale un mazo y descubrí si está rota o es un adorno. Herramienta de fans, no oficial.</p>
   <nav class="scroll" aria-label="Secciones">
     <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#armar">Armá tu mazo</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
@@ -257,7 +259,8 @@ footer{font-size:13px;color:var(--mute)}
 
 <section class="band" id="niveles" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
   <h2>Calculadora de niveles</h2>
-  <p class="muted">Cada nivel suma un 10% sobre el anterior (redondeado, como en el juego). Empieza en el nivel mínimo de su calidad y llega al 15.</p>
+  <p class="muted">Cada nivel suma un 10% sobre el anterior (redondeado, como en el juego). Empieza en el nivel mínimo de su calidad y llega al 15. Las cartas y el oro para mejorar son aproximados.</p>
+  <p id="lvNote" style="font-weight:700"></p>
   <div class="scroll"><table id="lvTable"></table></div>
 </div></section>
 
@@ -309,7 +312,7 @@ footer{font-size:13px;color:var(--mute)}
 <section class="band" id="versus"><div class="wrap">
   <h2>Cara a cara</h2>
   <p class="muted">Compará tu carta con cualquier otra, stat por stat. En verde, la que gana en cada fila.</p>
-  <div style="max-width:380px"><label for="vs-sel">Comparar con</label><select id="vs-sel"></select></div>
+  <div class="row" style="max-width:760px"><div><label for="vs-a">Carta A</label><select id="vs-a"></select></div><div><label for="vs-sel">Carta B</label><select id="vs-sel"></select></div></div>
   <div id="vsOut" class="scroll" style="margin-top:14px;max-width:760px"></div>
 </div></section>
 
@@ -358,6 +361,7 @@ footer{font-size:13px;color:var(--mute)}
 <section class="band" id="coleccion"><div class="wrap">
   <h2>Tu colección</h2>
   <p class="muted">Se guarda en este navegador. Para pasarla a otro lado, copiá el código y pegalo allá.</p>
+  <div class="collbar"><div><label for="c-q">Buscar</label><input id="c-q" type="search" placeholder="Nombre…"></div><div><label for="c-sort">Ordenar por</label><select id="c-sort"><option value="rec">Más recientes</option><option value="name">Nombre</option><option value="elx">Elixir</option><option value="rar">Calidad</option><option value="idx">Índice de balance</option></select></div></div>
   <div class="coll" id="coll"></div>
   <div class="panel" style="margin-top:18px"><h3>Torneo de tu colección</h3><p class="muted">Todas contra todas a nivel 11: ganar da 3 puntos, empatar 1. Las que solo atacan torres o no pelean no suman partidos.</p>
     <label class="chk"><input type="checkbox" id="t-refs">Sumar las cartas de referencia</label>
@@ -430,6 +434,14 @@ R('Globo bombástico','tropa',5,{hp:1679,dmg:640,hs:2,tg:'edificios',air:true}),
 R('P.E.K.K.A','tropa',7,{hp:3760,dmg:816,hs:1.8,spd:'lenta'}),
 R('Megacaballero','tropa',7,{hp:3993,dmg:268,hs:1.7,spl:true}),
 R('Gólem','tropa',8,{hp:4256,dmg:259,hs:2.5,spd:'lenta',tg:'edificios',ab:['muerte'],abv:{muerte:259}}),
+R('Princesa','tropa',3,{hp:261,dmg:169,hs:3,range:9,tg:'ambos',spl:true}),
+R('Minero','tropa',3,{hp:1210,dmg:194,hs:1.2,spd:'rapida'}),
+R('Pescador','tropa',3,{hp:870,dmg:192,hs:1.3,range:1.2,ab:['ralen','salto'],abv:{ralen:35,salto:7}}),
+R('Montacarneros','tropa',5,{hp:1461,dmg:220,hs:1.8,spd:'rapida',tg:'edificios',ab:['ralen'],abv:{ralen:70}}),
+R('Lanzarrocas','tropa',5,{hp:2081,dmg:289,hs:2.5,spd:'lenta',range:4,spl:true,ab:['empuje'],abv:{empuje:1}}),
+R('Chispitas','tropa',6,{hp:1452,dmg:1100,hs:4,spd:'lenta',range:5,spl:true}),
+R('Caballero dorado','tropa',4,{rarity:'campeon',hp:2002,dmg:193,hs:.9,ab:['salto'],abv:{salto:5}}),
+R('Mortero','estructura',4,{hp:1328,dmg:266,hs:5,range:11.5,spl:true,life:30}),
 R('Cañón','estructura',3,{hp:824,dmg:212,hs:.9,range:5.5,life:30}),
 R('Tesla','estructura',4,{hp:1152,dmg:230,hs:1.1,range:5.5,tg:'ambos',life:30}),
 R('Torre infernal','estructura',5,{hp:1749,dmg:120,hs:.4,range:6,tg:'ambos',life:30}),
@@ -726,12 +738,17 @@ function renderVerdict(){
  const L=explain(c);
  $('#why').innerHTML=L.map(([v,txt])=>`<li class="${v>4?'up':v<-4?'down':'eq'}">${txt}</li>`).join('');
  return r}
+const UPC={comun:[2,4,10,20,50,100,200,400,800,1000,1500,3000,5000,7500],especial:[2,4,10,20,50,100,200,400,500,750,1250,2500],epica:[2,4,10,20,40,50,100,200,400],legendaria:[2,4,6,10,20,40],campeon:[2,8,20,40]};
+const UPG={2:5,3:20,4:50,5:150,6:400,7:1000,8:2000,9:4000,10:8000,11:15000,12:35000,13:75000,14:100000,15:150000};
 function renderLevels(){
  const c=eff(card,mode),s=RAR[card.rarity].s,rows=[];
  for(let l=s;l<=15;l++)rows.push(l);
+ const gold=L=>{let g=0;for(let l=s+1;l<=L;l++)g+=UPG[l];return g};
  const sp=c.type==='hechizo',h=abVal(c,'cura')>0;
- $('#lvTable').innerHTML=`<thead><tr><th>Nivel</th>${sp?'<th class="n">Daño</th><th class="n">Daño a torres</th>':`<th class="n">Vida</th><th class="n">Daño</th><th class="n">Daño por seg.</th>${h?'<th class="n">Curación /s</th>':''}`}<th class="n">vs nivel 11</th></tr></thead><tbody>`+
- rows.map(l=>`<tr class="${l==card.level?'cur':''}"><td>${l}${l==15?' (máx.)':''}</td>${sp?`<td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg*c.tw/100,l))}</td>`:`<td class="n">${fmt(S(c.hp,l))}</td><td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg/c.hs,l))}</td>${h?`<td class="n">${fmt(S(abVal(c,'cura'),l))}</td>`:''}`}<td class="n">${l>=11?'+':''}${fmt((sc(l)-1)*100)}%</td></tr>`).join('')+'</tbody>';
+ $('#lvTable').innerHTML=`<thead><tr><th>Nivel</th>${sp?'<th class="n">Daño</th><th class="n">Daño a torres</th>':`<th class="n">Vida</th><th class="n">Daño</th><th class="n">Daño por seg.</th>${h?'<th class="n">Curación /s</th>':''}`}<th class="n">vs nivel 11</th><th class="n">Cartas</th><th class="n">Oro</th><th class="n">Oro total</th></tr></thead><tbody>`+
+ rows.map(l=>`<tr class="${l==card.level?'cur':''}"><td>${l}${l==15?' (máx.)':''}</td>${sp?`<td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg*c.tw/100,l))}</td>`:`<td class="n">${fmt(S(c.hp,l))}</td><td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg/c.hs,l))}</td>${h?`<td class="n">${fmt(S(abVal(c,'cura'),l))}</td>`:''}`}<td class="n">${l>=11?'+':''}${fmt((sc(l)-1)*100)}%</td><td class="n">${l===s?'—':fmt(UPC[card.rarity][l-s-1]??0)}</td><td class="n">${l===s?'—':fmt(UPG[l])}</td><td class="n">${fmt(gold(l))}</td></tr>`).join('')+'</tbody>';
+ const g11=gold(11),g15=gold(15);
+ $('#lvNote').textContent=`Llevarla del nivel ${s} al 11 cuesta unas ${fmt(g11)} monedas; al 15, ${fmt(g15)}. Del 11 al 15 gana un ${fmt((sc(15)-1)*100)}% de poder por ${fmt(g15-g11)} monedas más.`;
 }
 function rivals(){const extra=$('#d-coll').checked?coll.map(norm).filter(x=>x.type!=='hechizo'&&x.name!==card.name).map(x=>Object.assign(x,{mine:true})):[];return UNITS.concat(extra)}
 function renderDuels(){
@@ -818,7 +835,10 @@ const REWORKS={
 function renderRework(){const l=REWORKS[card.type](card);$('#rework').textContent=l[ridx%l.length]}
 function renderNotes(){$('#notes').innerHTML=notes.length?notes.map(n=>`<li>${n}</li>`).join(''):'<li class="muted">Todavía no aplicaste cambios.</li>';store.set('forja-notas',notes)}
 function renderColl(){
- $('#coll').innerHTML=coll.length?coll.map((c0,i)=>{const c=norm(c0);return`<div class="it"><b>${esc(c.name||'Sin nombre')}</b><div class="muted">${RAR[c.rarity].n} · ${TYPE[c.type]} · ${esc(c.elixir)} de elixir · ${tierOf(eff(c,'normal'))[1]}</div><div class="btns" style="margin-top:8px"><button type="button" data-l="${i}">Cargar</button><button type="button" class="ghost" data-d="${i}">Borrar</button></div></div>`}).join(''):'<p class="muted">Todavía no guardaste cartas. Tocá “Guardar en colección”.</p>';
+ const q=($('#c-q').value||'').trim().toLowerCase(),so=$('#c-sort').value,RO=Object.keys(RAR);
+ let L=coll.map((c0,i)=>({c:norm(c0),i})).filter(x=>!q||String(x.c.name).toLowerCase().includes(q));
+ if(so!=='rec'){L.forEach(x=>x.r=so==='idx'?ratio(x.c):0);L.sort((a,b)=>so==='name'?String(a.c.name).localeCompare(String(b.c.name)):so==='elx'?a.c.elixir-b.c.elixir:so==='rar'?RO.indexOf(a.c.rarity)-RO.indexOf(b.c.rarity):b.r-a.r)}
+ $('#coll').innerHTML=!coll.length?'<p class="muted">Todavía no guardaste cartas. Tocá “Guardar en colección”.</p>':!L.length?'<p class="muted">Ninguna carta coincide con la búsqueda.</p>':L.map(({c,i})=>{return`<div class="it"><b>${esc(c.name||'Sin nombre')}</b><div class="muted">${RAR[c.rarity].n} · ${TYPE[c.type]} · ${esc(c.elixir)} de elixir · ${tierOf(eff(c,'normal'))[1]}</div><div class="btns" style="margin-top:8px"><button type="button" data-l="${i}">Cargar</button><button type="button" class="ghost" data-d="${i}">Borrar</button></div></div>`}).join('');
  $('#coll').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{push();card=norm(coll[+b.dataset.l]);mode='normal';fillForm();render();location.hash='forja'});
  $('#coll').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;const nm=coll[i].name;coll.splice(i,1);store.set('forja-coleccion',coll);renderColl();scOpts();if($('#d-coll').checked)renderDuels();toast(`Borrada: ${nm||'carta'}`)});
 }
@@ -869,9 +889,9 @@ const ARCHDECK={'Beatdown':['Gólem','Bebé dragón','Mago','Mini P.E.K.K.A','Tr
 let deck=store.get('forja-mazo',null);if(!Array.isArray(deck)||deck.length!==7)deck=Array(7).fill('');
 const keyCard=k=>!k?null:k.startsWith('r:')?byName(k.slice(2)):(()=>{const x=coll.find(c=>c.name===k.slice(2));return x?norm(x):null})();
 const catsOf=c=>c===card?card.cats:(c.cats&&c.cats.length?c.cats:autoCats(c));
-function cardOpts(withNone){
+function cardOpts(withNone,all){
  const g=(t,l)=>`<optgroup label="${l}">`+REF.filter(c=>c.type===t).map(c=>`<option value="r:${esc(c.name)}">${esc(c.name)} (${c.elixir})</option>`).join('')+'</optgroup>';
- const mine=coll.filter(c=>c.name&&c.name!==card.name);
+ const mine=coll.filter(c=>c.name&&(all||c.name!==card.name));
  return(withNone?'<option value="">— Vacío —</option>':'')+g('tropa','Tropas')+g('estructura','Estructuras')+g('hechizo','Hechizos')+(mine.length?'<optgroup label="Tu colección">'+mine.map(c=>`<option value="c:${esc(c.name)}">${esc(c.name)} (${esc(c.elixir)})</option>`).join('')+'</optgroup>':'')}
 function buildSlots(){
  const o=cardOpts(true);
@@ -905,8 +925,10 @@ function autoDeck(){
 
 // ---- Cara a cara ----
 function renderVersus(){
- const o=$('#vs-sel'),v=o.value;o.innerHTML=cardOpts(false);o.value=v&&[...o.options].some(x=>x.value===v)?v:'r:Caballero';
- const a=eff(card,mode),b=keyCard(o.value);if(!b){$('#vsOut').innerHTML='';return}
+ const o=$('#vs-sel'),v=o.value;o.innerHTML=cardOpts(false,true);o.value=v&&[...o.options].some(x=>x.value===v)?v:'r:Caballero';
+ const oa=$('#vs-a'),va=oa.value;oa.innerHTML='<option value="cur">La de la forja</option>'+cardOpts(false,true);oa.value=va&&[...oa.options].some(x=>x.value===va)?va:'cur';
+ const cur=oa.value==='cur',a=cur?eff(card,mode):keyCard(oa.value),la=cur?+card.level:11,b=keyCard(o.value);if(!a){$('#vsOut').innerHTML='';return}
+ const an=a.name||'Tu carta';if(!b){$('#vsOut').innerHTML='';return}
  const sa=a.type==='hechizo',sb=b.type==='hechizo';
  const tot=c=>c.hp*nunits(c),dps=c=>c.dmg/Math.max(.1,c.hs)*nunits(c);
  const rows=[['Elixir',a.elixir,b.elixir,-1],['Índice de balance',ratio(a),ratio(b),1,2]];
@@ -915,10 +937,10 @@ function renderVersus(){
  else rows.push(['Daño por golpe',a.dmg,b.dmg,1]);
  const cell=(x,y,dir,d,f)=>{const better=dir*(x-y)>1e-9;return`<td class="n ${better?'pos':''}">${f?f(x):fmt(x,d||0)}</td>`};
  let duelTxt='';
- if(!sa&&!sb){const r=duel(a,+card.level,b,11);duelTxt=r.res==='nada'?'No se pueden pegar entre sí.':r.res==='ign'?`Tu carta la ignora y va a la torre; ${esc(b.name)} la frena en ${fmt(r.t,1)} s.`:r.res==='sup'?`Tu carta no pelea: aguanta ${fmt(r.t,1)} s.`:r.res==='win'?`En duelo, <span class="pos">gana tu carta</span> en ${fmt(r.t,1)} s con ${fmt(r.ra*100)}% de vida.`:r.res==='lose'?`En duelo, <span class="neg">gana ${esc(b.name)}</span> en ${fmt(r.t,1)} s con ${fmt(r.rb*100)}% de vida.`:'En duelo, empatan.'}
- else if(sa&&!sb){const k=a.dmg*sc(+card.level)>=(b.hp+abVal(b,'escudo'))*sc(11);duelTxt=k?`Tu hechizo <span class="pos">elimina</span> a ${esc(b.name)} de un golpe.`:`Tu hechizo le deja ${fmt((1-a.dmg*sc(+card.level)/(b.hp*sc(11)))*100)}% de vida.`}
- else if(!sa&&sb){const k=b.dmg*sc(11)>=(a.hp+abVal(a,'escudo'))*sc(+card.level);duelTxt=k?`${esc(b.name)} <span class="neg">elimina</span> a tu carta de un golpe.`:`Tu carta sobrevive a ${esc(b.name)}.`}
- $('#vsOut').innerHTML=`<table><thead><tr><th>Stat (nivel 11)</th><th class="n">${esc(card.name||'Tu carta')}</th><th class="n">${esc(b.name)}</th></tr></thead><tbody>${rows.map(([l,x,y,dir,d,f])=>`<tr><td>${l}</td>${cell(x,y,dir,d,f)}${cell(y,x,dir,d,f)}</tr>`).join('')}</tbody></table><p style="margin-top:12px">${duelTxt}</p>`}
+ if(!sa&&!sb){const r=duel(a,la,b,11);duelTxt=r.res==='nada'?'No se pueden pegar entre sí.':r.res==='ign'?`${esc(an)} la ignora y va a la torre; ${esc(b.name)} la frena en ${fmt(r.t,1)} s.`:r.res==='sup'?`${esc(an)} no pelea: aguanta ${fmt(r.t,1)} s.`:r.res==='win'?`En duelo, <span class="pos">gana ${esc(an)}</span> en ${fmt(r.t,1)} s con ${fmt(r.ra*100)}% de vida.`:r.res==='lose'?`En duelo, <span class="neg">gana ${esc(b.name)}</span> en ${fmt(r.t,1)} s con ${fmt(r.rb*100)}% de vida.`:'En duelo, empatan.'}
+ else if(sa&&!sb){const k=a.dmg*sc(la)>=(b.hp+abVal(b,'escudo'))*sc(11);duelTxt=k?`${esc(an)} <span class="pos">elimina</span> a ${esc(b.name)} de un golpe.`:`${esc(an)} le deja ${fmt((1-a.dmg*sc(la)/(b.hp*sc(11)))*100)}% de vida.`}
+ else if(!sa&&sb){const k=b.dmg*sc(11)>=(a.hp+abVal(a,'escudo'))*sc(la);duelTxt=k?`${esc(b.name)} <span class="neg">elimina</span> a ${esc(an)} de un golpe.`:`${esc(an)} sobrevive a ${esc(b.name)}.`}
+ $('#vsOut').innerHTML=`<table><thead><tr><th>Stat (nivel 11)</th><th class="n">${esc(an)}</th><th class="n">${esc(b.name)}</th></tr></thead><tbody>${rows.map(([l,x,y,dir,d,f])=>`<tr><td>${l}</td>${cell(x,y,dir,d,f)}${cell(y,x,dir,d,f)}</tr>`).join('')}</tbody></table><p style="margin-top:12px">${duelTxt}</p>`}
 
 // ---- Carta sorpresa ----
 const RN1=['Guardián','Hechicera','Coloso','Jinete','Arquera','Espíritu','Bestia','Centinela','Duende','Dragón','Cañonera','Caballera','Gárgola','Druida','Alquimista','Bardo'];
@@ -996,7 +1018,8 @@ $('#d-lv').oninput=()=>{const v=+$('#d-lv').value;if(v>=1&&v<=15){renderDuels();
 $('#d-flt').onchange=renderDuels;$('#d-coll').onchange=renderDuels;
 ['#sc-p','#sc-r','#sc-r2'].forEach(s=>$(s).onchange=()=>{scTouched=true;runScenario()});
 $('#b-rework').onclick=()=>{ridx++;renderRework()};
-$('#b-fight').onclick=playFight;$('#vs-sel').onchange=renderVersus;$('#b-deckauto').onclick=autoDeck;
+$('#c-q').oninput=renderColl;$('#c-sort').onchange=renderColl;
+$('#b-fight').onclick=playFight;$('#vs-sel').onchange=renderVersus;$('#vs-a').onchange=renderVersus;$('#b-deckauto').onclick=autoDeck;
 $('#b-deckclear').onclick=()=>{deck=Array(7).fill('');store.set('forja-mazo',deck);buildSlots()};
 $('#b-tour').onclick=()=>{$('#tourOut').innerHTML='<p class="muted">Jugando…</p>';setTimeout(tournament,30)};
 $('#b-rand').onclick=()=>{push();card=randomCard();mode='normal';scTouched=false;fillForm();render();toast('¡Carta sorpresa!')};
@@ -1014,6 +1037,12 @@ $('#b-share').onclick=()=>{const c=eff(card,mode),r=ratio(c),t=tier(rel(c,r)),md
   ct.beats.length?'Le hace counter a: '+ct.beats.map(x=>x[0]).join(', '):'',ct.beaten.length?'La counterean: '+ct.beaten.map(x=>x[0]).join(', '):'',dk,`Mejor modo: ${md.n}`,`Arena: ${a.n} · ${p.n}`].filter(Boolean).join('\n'),'Resumen copiado')};
 $('#b-imp').onclick=()=>{try{const o=JSON.parse($('#imp').value);if(typeof o!=='object'||!o)throw 0;push();card=norm(o);card.img='';mode='normal';fillForm();render();toast('Carta importada')}catch(e){toast('Ese código no es válido')}};
 
+// Tema
+const THEMES=[['auto','automático'],['light','claro'],['dark','oscuro']];
+let theme=store.get('forja-tema','auto');
+function applyTheme(){const h=document.documentElement;if(theme==='auto')delete h.dataset.theme;else h.dataset.theme=theme;$('#b-theme').textContent='Tema: '+THEMES.find(t=>t[0]===theme)[1]}
+$('#b-theme').onclick=()=>{const i=THEMES.findIndex(t=>t[0]===theme);theme=THEMES[(i+1)%3][0];store.set('forja-tema',theme);applyTheme()};
+if(!THEMES.some(t=>t[0]===theme))theme='auto';if(theme!=='auto')applyTheme();
 // Arranque
 coll=store.get('forja-coleccion',[]);if(!Array.isArray(coll))coll=[];notes=store.get('forja-notas',[]);if(!Array.isArray(notes))notes=[];
 const saved=store.get('forja-actual',null);
