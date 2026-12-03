@@ -144,6 +144,15 @@ tr.cur td{background:color-mix(in srgb,var(--elx) 14%,transparent);font-weight:8
 .themeb{background:rgba(255,255,255,.16);box-shadow:none;border:1.5px solid rgba(255,255,255,.4)}
 .collbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.collbar>div{flex:1 1 200px;max-width:320px}
 .chalgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+dialog#viewer{border:0;border-radius:22px;padding:22px;max-width:min(920px,94vw);width:100%;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog#viewer::backdrop{background:rgba(8,12,40,.7)}
+.vclose{position:absolute;top:10px;right:10px;min-height:40px;width:40px;padding:0}
+.vbody{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+.vcard{display:flex;justify-content:center}
+@media(min-width:760px){.vcard .card{zoom:1.3}}
+@media(max-width:700px){.vbody{grid-template-columns:1fr}}
+.vtier{display:inline-block;color:#fff;font-family:'Lilita One',sans-serif;font-size:24px;padding:4px 14px;border-radius:12px;margin-bottom:10px}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:12px}.vgrid small{display:block;color:var(--mute)}.vgrid ul{margin:0;padding-left:18px}
 .hide{display:none!important}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 footer{font-size:13px;color:var(--mute)}
@@ -154,7 +163,7 @@ footer{font-size:13px;color:var(--mute)}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Forja de Cartas</h1><button type="button" id="b-theme" class="themeb">Tema: automático</button></div>
   <p>Diseñá tu propia carta estilo Clash Royale, mirá cómo escala por nivel, ponela a pelear, armale un mazo y descubrí si está rota o es un adorno. Herramienta de fans, no oficial.</p>
   <nav class="scroll" aria-label="Secciones">
-    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#armar">Armá tu mazo</a><a href="#desafios">Desafíos</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
+    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#meta">Meta</a><a href="#armar">Armá tu mazo</a><a href="#desafios">Desafíos</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
   </nav>
 </div></header>
 
@@ -255,7 +264,7 @@ footer{font-size:13px;color:var(--mute)}
     </div>
     <div class="verdict" id="verdict"></div>
     <div class="panel" style="margin-top:12px"><h3 style="margin-bottom:8px">¿Por qué?</h3><ul class="why" id="why"></ul></div>
-    <div class="btns" style="margin-top:10px"><button type="button" class="ghost" id="b-share">Copiar resumen de la carta</button></div>
+    <div class="btns" style="margin-top:10px"><button type="button" class="ghost" id="b-view">Ver en grande</button><button type="button" class="ghost" id="b-share">Copiar resumen de la carta</button></div>
   </div>
 </div></section>
 
@@ -335,7 +344,15 @@ footer{font-size:13px;color:var(--mute)}
   <div><h2>¿Casual o competitiva?</h2><p class="muted">Qué tipo de jugador la va a disfrutar más.</p><div class="fit" id="player"></div></div>
 </div></section>
 
-<section class="band" id="armar"><div class="wrap">
+<section class="band" id="meta"><div class="wrap">
+  <h2>Simulador de meta</h2>
+  <p class="muted">¿Qué pasaría si tu carta sale mañana? Simulamos una temporada entera con 200 mazos que pueden adoptarla o no.</p>
+  <div class="btns" style="margin:12px 0"><button type="button" id="b-meta">Simular temporada</button></div>
+  <div id="metaProg" class="bar hide" style="max-width:420px"><i id="metaBar" style="width:0"></i></div>
+  <div class="fit" id="metaOut" aria-live="polite"><p class="muted">Tocá el botón: tarda unos segundos.</p></div>
+</div></section>
+
+<section class="band" id="armar" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
   <h2>Armá un mazo con tu carta</h2>
   <p class="muted">Ocho cartas, la tuya va fija. Elegí las otras siete o dejá que la app arme uno según el estilo que mejor le queda.</p>
   <div class="btns" style="margin:10px 0 14px"><button type="button" class="elx" id="b-deckauto">Armar mazo automático</button><button type="button" class="ghost" id="b-deckclear">Vaciar</button></div>
@@ -343,14 +360,14 @@ footer{font-size:13px;color:var(--mute)}
   <div class="two" style="margin-top:16px"><div class="panel fit" id="deckStats"></div><div class="panel" id="deckChecks"></div></div>
 </div></section>
 
-<section class="band" id="desafios" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+<section class="band" id="desafios"><div class="wrap">
   <h2>Desafíos de diseño</h2>
   <p class="muted">Se marcan solos cuando la carta de la forja los cumple. ¿Podés con todos?</p>
   <div id="chalSum" style="max-width:420px;margin:10px 0 14px"></div>
   <div class="fit chalgrid" id="chal"></div>
 </div></section>
 
-<section class="band" id="parche"><div class="wrap two">
+<section class="band" id="parche" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
   <div>
     <h2>Buffs y nerfeos sugeridos</h2>
     <p class="muted">Lo que habría que tocar para dejarla balanceada (índice ≈ 1,00). Tocá “Aplicar” y mirá el cambio; siempre podés deshacer.</p>
@@ -385,6 +402,7 @@ footer{font-size:13px;color:var(--mute)}
 </div></section>
 </main>
 <footer class="band"><div class="wrap">Proyecto de fans sin relación con Supercell. Las stats de las cartas de referencia son aproximadas y sirven solo para comparar.</div></footer>
+<dialog id="viewer" aria-label="Carta en grande"><button type="button" class="ghost vclose" id="b-vclose" aria-label="Cerrar">✕</button><div id="vBody" class="vbody"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -984,6 +1002,74 @@ function tournament(){
  T.forEach(x=>x.pts=x.g*3+x.e);T.sort((a,b)=>b.pts-a.pts||b.tr-a.tr);
  $('#tourOut').innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>#</th><th>Carta</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">Puntos</th><th class="n">Elixir ganado</th></tr></thead><tbody>${T.map((x,i)=>`<tr class="${x.c.mine?'cur':''}"><td>${i===0?'🏆':i+1}</td><td>${esc(x.c.name)}${x.c.mine?' <span class="muted">(tuya)</span>':''}</td><td class="n">${x.pj}</td><td class="n">${x.g}</td><td class="n">${x.e}</td><td class="n">${x.p}</td><td class="n"><b>${x.pts}</b></td><td class="n ${x.tr>=0?'pos':'neg'}">${sgn(x.tr)}</td></tr>`).join('')}</tbody></table>`}
 
+// ---- Visor en grande ----
+function openViewer(){
+ const c=eff(card,mode),r=ratio(c),t=tier(rel(c,r)),L=explain(c).filter(x=>x[0]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,3);
+ const k=counters(c,11),a=arena(c),p=player(card),md=modes(card)[0];
+ const C=new Set(card.cats),dk=ARCH.map(([n,,w,ex])=>[n,20+Object.entries(w).reduce((s,[k,v])=>s+(C.has(k)?v:0),0)+ex(card)]).sort((x,y)=>y[1]-x[1])[0][0];
+ const li=l=>l.length?l.slice(0,3).map(x=>`<li><b>${esc(x[0])}</b></li>`).join(''):'<li class="muted">Nadie en particular</li>';
+ $('#vBody').innerHTML=`<div class="vcard">${$('#cardBox').innerHTML}</div>
+ <div class="vinfo"><div class="vtier" style="background:${t[3]}">${t[1]} · ${fmt(r,2)}</div>
+  <ul class="stats">${$('#stats').innerHTML}</ul>
+  <p class="desc">${$('#desc').innerHTML}</p>
+  <ul class="why">${L.map(([v,x])=>`<li class="${v>4?'up':v<-4?'down':'eq'}">${x}</li>`).join('')}</ul>
+  <div class="vgrid"><div><small>Le gana a</small><ul>${li(k.beats)}</ul></div><div><small>La frenan</small><ul>${li(k.beaten)}</ul></div>
+  <div><small>Mazo ideal</small><b>${dk}</b></div><div><small>Mejor modo</small><b>${md.n}</b></div>
+  <div><small>Arena</small><b>${a.i+1}: ${esc(a.n)}</b></div><div><small>Jugador</small><b>${p.n}</b></div></div>
+  <p class="muted" style="font-size:12px;margin-top:10px">Hecha en la Forja de Cartas · proyecto de fans sin relación con Supercell</p></div>`;
+ $('#viewer').showModal()}
+
+// ---- Simulador de meta ----
+let MX=null;
+function ansOf(a,b){ // qué tan bien la carta a contesta a la tropa b (0 a 1)
+ if(b.type==='hechizo')return 0;
+ if(a.type==='hechizo'){const hp=(b.hp+abVal(b,'escudo'));if(a.dmg>=hp)return Math.max(.2,Math.min(1,.6+.1*(b.elixir*(nunits(b)>1?1:.6)-a.elixir)));return a.dmg/hp*.35}
+ const r=duel(a,11,b,11);
+ if(r.res==='win')return Math.max(.25,Math.min(1,.6+.1*r.tr));
+ if(r.res==='tie')return .4;
+ if(r.res==='lose')return .35*(1-r.rb);
+ return 0}
+function matrix(pool,done){
+ const n=pool.length,m=Array.from({length:n},()=>new Float32Array(n));let i=0;
+ const step=()=>{const t0=performance.now();while(i<n&&performance.now()-t0<30){for(let j=0;j<n;j++)m[i][j]=i===j?.4:ansOf(pool[i],pool[j]);i++}
+  $('#metaBar').style.width=Math.round(i/n*60)+'%';if(i<n)setTimeout(step,0);else done(m)};step()}
+function seasonSim(){
+ const btn=$('#b-meta');btn.disabled=true;$('#metaOut').innerHTML='<p class="muted">Simulando partidas…</p>';$('#metaProg').classList.remove('hide');
+ const mine=eff(card,'normal');mine.name=card.name||'Tu carta';
+ const pool=REF.filter(c=>c.name!==mine.name).concat([mine]),N=pool.length,ME=N-1,ix=Object.fromEntries(pool.map((c,i)=>[c.name,i]));
+ matrix(pool,m=>{
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const role=i=>{const c=pool[i];return c.type==='hechizo'?'s':(catsOf(c).some(k=>k==='wincon'||k==='asedio'))?'w':'u'};
+  const vs=(A,B)=>{const th=D=>D.filter(i=>pool[i].type!=='hechizo');const f=(X,Y)=>{const T=th(Y);return T.reduce((s,t)=>s+Math.max(...X.map(a=>m[a][t])),0)/Math.max(1,T.length)};return 1/(1+Math.exp(-7*(f(A,B)-f(B,A))))};
+  const arch=Object.entries(ARCHDECK),decks=[];
+  for(let d=0;d<200;d++){const [an,list]=arch[d%arch.length];const D=list.filter(n=>n!==mine.name&&ix[n]!==undefined).map(n=>ix[n]);
+   const k=Math.floor(rnd()*3);for(let x=0;x<k;x++){const pos=Math.floor(rnd()*D.length),r=Math.floor(rnd()*(N-1));if(!D.includes(r)&&role(r)===role(D[pos]))D[pos]=r}
+   while(D.length<8){const r=Math.floor(rnd()*(N-1));if(!D.includes(r))D.push(r)}
+   decks.push({an,D,base:D.slice()})}
+  const sample=()=>Array.from({length:24},()=>decks[Math.floor(rnd()*decks.length)].base);
+  const Q=pool.map(c=>Math.min(2,rel(c,ratio(c)))),strength=(D,opp)=>opp.reduce((s,o)=>s+vs(D,o),0)/opp.length+.45*D.reduce((s,i)=>s+Q[i],0)/D.length;
+  let di=0;const replaced={},byArch={};
+  const step=()=>{const t0=performance.now();
+   while(di<decks.length&&performance.now()-t0<30){const dk=decks[di++],opp=sample(),b0=strength(dk.D,opp);let best=null,bv=b0+.004+rnd()*.05;
+    const mr=role(ME),ws=dk.D.filter(i=>role(i)==='w').length;
+    dk.D.forEach((x,p)=>{const rx=role(x);if((mr==='s')!==(rx==='s'))return;if(rx==='w'&&ws<=1&&mr!=='w')return;const T=dk.D.slice();T[p]=ME;const v=strength(T,opp);if(v>bv){bv=v;best=p}});
+    if(best!==null){replaced[pool[dk.D[best]].name]=(replaced[pool[dk.D[best]].name]||0)+1;dk.D[best]=ME;dk.used=true;byArch[dk.an]=(byArch[dk.an]||0)+1}}
+   $('#metaBar').style.width=Math.round(60+di/decks.length*30)+'%';
+   if(di<decks.length){setTimeout(step,0);return}
+   // temporada
+   const w={y:[0,0],n:[0,0]},U=decks.filter(d=>d.used);
+   for(let g=0;g<3000&&U.length;g++){const A=U[Math.floor(rnd()*U.length)],B=decks[Math.floor(rnd()*200)];if(A===B)continue;
+    w.y[0]+=rnd()<vs(A.D,B.D);w.y[1]++;w.n[0]+=rnd()<vs(A.base,B.D);w.n[1]++}
+   const use=U.length/2,wy=w.y[1]?w.y[0]/w.y[1]:0,wn=w.n[1]?w.n[0]/w.n[1]:0;
+   const top=Object.entries(replaced).sort((a,b)=>b[1]-a[1]).slice(0,3),ta=Object.entries(byArch).sort((a,b)=>b[1]-a[1])[0];
+   const v=use>=40?['Rota en el meta','Casi la mitad de los mazos la usaría: el parche de nerfeo llega seguro.','neg']:use>=20?['Muy popular','Va a estar en todos lados. Fuerte, pero quizás se banca.','']:use>=4?['Meta sano','La usan los mazos a los que les conviene, no todos.','pos']:use>0?['De nicho','Pocos mazos la eligen: es buena en algo puntual.','']:['Nadie la usa','Ningún mazo mejora con ella. Pide un buff o un rol más claro.','neg'];
+   $('#metaBar').style.width='100%';setTimeout(()=>$('#metaProg').classList.add('hide'),400);btn.disabled=false;
+   $('#metaOut').innerHTML=`<div class="it top"><div class="hd"><b class="disp" style="font-size:24px">${v[0]}</b></div><p class="${v[2]}">${v[1]}</p></div>
+    <ul class="stats" style="margin-top:12px"><li><small>Uso</small><b>${fmt(use)}%</b></li><li><small>Victorias con ella</small><b>${w.y[1]?fmt(wy*100)+'%':'—'}</b></li><li><small>Mismos mazos sin ella</small><b>${w.y[1]?fmt(wn*100)+'%':'—'}</b></li><li><small>La adopta más</small><b>${ta?ta[0]:'—'}</b></li></ul>
+    ${top.length?`<p style="margin-top:10px"><b>Le saca el lugar a:</b> ${top.map(([n,k])=>`${esc(n)} (${k} mazos)`).join(', ')}.</p>`:''}
+    <p class="muted" style="margin-top:8px">200 mazos de los 7 estilos, cada uno la prueba en cada lugar y se la queda si le conviene. Después se juegan 3000 partidas y se compara cada mazo con y sin tu carta.</p>`;
+   if(use>=4&&use<20&&!chal.c13)winChal('c13')};step()})}
+
 // ---- Historial de versiones ----
 let hist=store.get('forja-hist',{});if(!hist||typeof hist!=='object'||Array.isArray(hist))hist={};
 const strip=c=>{const {img,_wasBroken,...r}=c;return r};
@@ -1020,6 +1106,7 @@ const CHAL=[
  ['c9','Campeón para todos','Un campeón pensado para el jugador casual.',c=>c.rarity==='campeon'&&player(card).s<40],
  ['c10','Cazapuercos','Una tropa o estructura que le gane al Montapuercos y te deje +1 de elixir o más.',c=>{if(c.type==='hechizo')return false;const r=duel(c,11,byName('Montapuercos'),11);return r.res==='win'&&r.tr>=1}],
  ['c11','Diseñador responsable','Hacé una carta rotísima y nerfeala con “Aplicar” hasta dejarla balanceada.',()=>false],
+ ['c13','Meta sano','Que en la simulación de temporada la use entre el 4 y el 20% de los mazos.',()=>false],
  ['c12','Primeros pasos','Una carta tutorial común, balanceada para su propósito.',c=>c.purpose==='tutorial'&&c.rarity==='comun'&&bal(c)]];
 function winChal(id){if(chal[id])return;chal[id]={n:card.name||'Sin nombre',t:Date.now()};store.set('forja-desafios',chal);const c=CHAL.find(x=>x[0]===id);toast(`¡Desafío logrado: ${c[1]}!`);renderChal()}
 let chalT=0;
@@ -1082,6 +1169,7 @@ $('#c-q').oninput=renderColl;$('#c-sort').onchange=renderColl;
 $('#b-fight').onclick=playFight;$('#vs-sel').onchange=renderVersus;$('#vs-a').onchange=renderVersus;$('#b-deckauto').onclick=autoDeck;
 $('#b-deckclear').onclick=()=>{deck=Array(7).fill('');store.set('forja-mazo',deck);buildSlots()};
 $('#b-tour').onclick=()=>{$('#tourOut').innerHTML='<p class="muted">Jugando…</p>';setTimeout(tournament,30)};
+$('#b-view').onclick=openViewer;$('#b-vclose').onclick=()=>$('#viewer').close();$('#viewer').addEventListener('click',e=>{if(e.target.id==='viewer')$('#viewer').close()});$('#b-meta').onclick=seasonSim;
 $('#b-rand').onclick=()=>{push();card=randomCard();mode='normal';scTouched=false;fillForm();render();toast('¡Carta sorpresa!')};
 $('#b-save').onclick=()=>{saveVersion();renderHist();const i=coll.findIndex(c=>c.name===card.name&&card.name);if(i>=0)coll[i]=structuredClone(card);else coll.unshift(structuredClone(card));
  toast(store.set('forja-coleccion',coll)?'Guardada en tu colección':'No se pudo guardar (la imagen puede ser muy pesada)');renderColl();scOpts();buildSlots();renderVersus()};
