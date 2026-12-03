@@ -133,6 +133,14 @@ tr.cur td{background:color-mix(in srgb,var(--elx) 14%,transparent);font-weight:8
 .pbar{position:relative;height:12px;border-radius:99px;margin:10px 0 4px;background:linear-gradient(90deg,#5b8dd8,#a845d8)}
 .pbar i{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
 .big.disp{font-size:26px}
+.fight{position:relative;height:240px;margin-top:12px;border-radius:16px;overflow:hidden;background:#57a347}
+.fight svg{position:absolute;inset:0;width:100%;height:100%}
+.deckgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.deckgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slot{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.slot small{color:var(--mute);font-weight:700}.slot select{min-height:44px;font-size:15px;padding:6px 8px}
+.slot.mine{border:2px solid var(--elx)}.slot.mine b{font-size:17px}.slot .e{font-family:"Lilita One";color:var(--elx)}
+#deckStats .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hide{display:none!important}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 footer{font-size:13px;color:var(--mute)}
@@ -141,9 +149,9 @@ footer{font-size:13px;color:var(--mute)}
 <body>
 <header class="band"><div class="wrap">
   <h1>Forja de Cartas</h1>
-  <p>Diseñá tu propia carta estilo Clash Royale, mirá cómo escala por nivel, ponela a pelear contra cartas conocidas y descubrí si está rota o es un adorno. Herramienta de fans, no oficial.</p>
+  <p>Diseñá tu propia carta estilo Clash Royale, mirá cómo escala por nivel, ponela a pelear, armale un mazo y descubrí si está rota o es un adorno. Herramienta de fans, no oficial.</p>
   <nav class="scroll" aria-label="Secciones">
-    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#mazo">Mazo, modos y arena</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
+    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#armar">Armá tu mazo</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
   </nav>
 </div></header>
 
@@ -152,6 +160,7 @@ footer{font-size:13px;color:var(--mute)}
   <form class="panel" id="editor" autocomplete="off">
     <div class="btns" style="margin-bottom:14px">
       <select id="preset" aria-label="Cargar ejemplo" style="flex:1 1 180px"><option value="">Cargar ejemplo…</option></select>
+      <button type="button" class="gold" id="b-rand">Carta sorpresa</button>
       <button type="button" class="ghost" id="b-new">Carta en blanco</button>
       <button type="button" class="ghost" id="b-undo" disabled>Deshacer</button>
     </div>
@@ -291,11 +300,20 @@ footer{font-size:13px;color:var(--mute)}
       <div><label for="sc-r2">Segundo rival</label><select id="sc-r2"></select></div>
     </div>
     <div class="panel" id="scOut"></div>
+    <div class="fight"><svg id="anim" role="img" aria-label="Animación de la pelea"></svg></div>
+    <div class="btns" style="margin-top:10px"><button type="button" class="elx" id="b-fight">Ver la pelea</button><span class="muted" style="align-self:center">Azul: tu equipo. Rojo: el rival. Destello amarillo: recibe un golpe.</span></div>
   </div>
   <p class="muted hide" id="scSpell">Los escenarios son para tropas y estructuras. Para un hechizo, mirá los combos de arriba.</p>
 </div></section>
 
-<section class="band" id="mazo"><div class="wrap two">
+<section class="band" id="versus"><div class="wrap">
+  <h2>Cara a cara</h2>
+  <p class="muted">Compará tu carta con cualquier otra, stat por stat. En verde, la que gana en cada fila.</p>
+  <div style="max-width:380px"><label for="vs-sel">Comparar con</label><select id="vs-sel"></select></div>
+  <div id="vsOut" class="scroll" style="margin-top:14px;max-width:760px"></div>
+</div></section>
+
+<section class="band" id="mazo" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
   <div>
     <h2>¿En qué mazo va?</h2>
     <p class="muted">Según sus categorías y stats. Cambiá las categorías en la forja para ver cómo cambia.</p>
@@ -310,6 +328,14 @@ footer{font-size:13px;color:var(--mute)}
 <div class="wrap two" style="margin-top:28px">
   <div><h2>¿En qué arena se desbloquea?</h2><p class="muted">Una sugerencia según calidad, complejidad y temática.</p><div class="fit" id="arena"></div></div>
   <div><h2>¿Casual o competitiva?</h2><p class="muted">Qué tipo de jugador la va a disfrutar más.</p><div class="fit" id="player"></div></div>
+</div></section>
+
+<section class="band" id="armar"><div class="wrap">
+  <h2>Armá un mazo con tu carta</h2>
+  <p class="muted">Ocho cartas, la tuya va fija. Elegí las otras siete o dejá que la app arme uno según el estilo que mejor le queda.</p>
+  <div class="btns" style="margin:10px 0 14px"><button type="button" class="elx" id="b-deckauto">Armar mazo automático</button><button type="button" class="ghost" id="b-deckclear">Vaciar</button></div>
+  <div class="deckgrid" id="deckSlots"></div>
+  <div class="two" style="margin-top:16px"><div class="panel fit" id="deckStats"></div><div class="panel" id="deckChecks"></div></div>
 </div></section>
 
 <section class="band" id="parche" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
@@ -333,6 +359,9 @@ footer{font-size:13px;color:var(--mute)}
   <h2>Tu colección</h2>
   <p class="muted">Se guarda en este navegador. Para pasarla a otro lado, copiá el código y pegalo allá.</p>
   <div class="coll" id="coll"></div>
+  <div class="panel" style="margin-top:18px"><h3>Torneo de tu colección</h3><p class="muted">Todas contra todas a nivel 11: ganar da 3 puntos, empatar 1. Las que solo atacan torres o no pelean no suman partidos.</p>
+    <label class="chk"><input type="checkbox" id="t-refs">Sumar las cartas de referencia</label>
+    <div class="btns"><button type="button" id="b-tour">Jugar el torneo</button></div><div id="tourOut"></div></div>
   <details style="margin-top:18px"><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">Exportar o importar una carta</summary>
     <div class="two" style="margin-top:10px">
       <div><label for="exp">Código de la carta actual</label><textarea id="exp" readonly style="min-height:120px;font-size:13px"></textarea><div class="btns" style="margin-top:8px"><button type="button" class="ghost" id="b-copy">Copiar código</button></div></div>
@@ -455,21 +484,22 @@ function eff(c,m){const o=structuredClone(c);o.w=0;
 const canHit=(a,b)=>a.type!=='hechizo'&&a.dmg>0&&(a.tg==='edificios'?b.type==='estructura':(b.air?a.tg==='ambos':true));
 
 // Simulación por equipos: cada lado es una lista de {c: carta, l: nivel}. El primero de cada lado va adelante.
-function sim(SA,SB){
+function sim(SA,SB,rec){
  const mk=(g,si)=>{const c=g.c,l=g.l,f={sh:abVal(c,'escudo')*sc(l),sl:abVal(c,'ralen')/100,ch:abVal(c,'carga'),st:abVal(c,'aturde'),fu:abVal(c,'furia')/100,cu:abVal(c,'cura')*sc(l),dd:abVal(c,'muerte')*sc(l)};
   const hp=c.hp*sc(l)+f.sh,hs=Math.max(.1,+c.hs)/(1+f.fu);
   return Array.from({length:nunits(c)},()=>({c,hp,max:hp,d:c.dmg*sc(l),hs,r:+c.range||1,v:c.type==='estructura'?0:SPD[c.spd]||1,f,tm:hs*.5,first:true,g:si}))};
  const A=SA.flatMap((g,i)=>mk(g,i)),B=SB.flatMap((g,i)=>mk(g,i));
  const side={A:{u:A,slow:0},B:{u:B,slow:0}};
- const tot=u=>u.reduce((s,x)=>s+x.max,0),TA=tot(A),TB=tot(B);
+ const tot=u=>u.reduce((s,x)=>s+x.max,0),TA=tot(A),TB=tot(B),fr=[];
  let d=Math.max(...A.concat(B).map(u=>u.r))+2,t=0;const dt=.05;
  if(A.concat(B).every(u=>u.v===0))d=Math.max(...A.concat(B).map(u=>u.r));
  const tgt=(u,Y)=>Y.find(x=>x.hp>0&&canHit(u.c,x.c));
- const hit=(u,X,Y)=>{const dm=u.d*(u.first&&u.f.ch?u.f.ch:1);u.first=false;
+ const hit=(u,X,Y)=>{const dm=u.d*(u.first&&u.f.ch?u.f.ch:1);u.first=false;u.atkT=t;
   const ts=u.c.spl?Y.u.filter(x=>x.hp>0&&canHit(u.c,x.c)):[tgt(u,Y.u)].filter(Boolean);
-  for(const x of ts){const before=x.hp;x.hp-=dm;if(u.f.st)x.tm=Math.max(x.tm,u.f.st+.2);if(u.f.sl)Y.slow=u.f.sl;
+  for(const x of ts){const before=x.hp;x.hp-=dm;x.hitT=t;if(u.f.st)x.tm=Math.max(x.tm,u.f.st+.2);if(u.f.sl)Y.slow=u.f.sl;
    if(before>0&&x.hp<=0&&x.f.dd>0){const k=X.u.find(z=>z.hp>0);if(k)k.hp-=x.f.dd}}};
  const alive=u=>u.some(x=>x.hp>0);
+ const snap=()=>({t,d,a:A.map(u=>[Math.max(0,u.hp)/u.max,u.hitT??-9,u.atkT??-9,u.g]),b:B.map(u=>[Math.max(0,u.hp)/u.max,u.hitT??-9,u.atkT??-9,u.g])});
  while(t<60&&alive(A)&&alive(B)){
   if(!A.some(u=>u.hp>0&&tgt(u,B))&&!B.some(u=>u.hp>0&&tgt(u,A)))break;
   let mv=0;
@@ -478,10 +508,12 @@ function sim(SA,SB){
   for(const [X,Y] of [[side.A,side.B],[side.B,side.A]]){
    for(const u of X.u)if(u.hp>0&&u.f.cu)for(const a of X.u)if(a.hp>0)a.hp=Math.min(a.max,a.hp+u.f.cu*dt);
    for(const u of X.u)if(u.hp>0&&u.d>0&&d<=u.r+.3&&tgt(u,Y.u)&&(u.tm-=dt)<=0){u.tm+=u.hs*(1+X.slow);hit(u,X,Y)}}
+  if(rec&&Math.round(t/dt)%2===0)fr.push(snap());
   t+=dt}
+ if(rec)fr.push(snap());
  const rem=(u,T)=>Math.max(0,u.reduce((s,x)=>s+Math.max(0,x.hp),0)/T);
  const per=(S,u)=>S.map((g,i)=>{const us=u.filter(x=>x.g===i);return{c:g.c,r:Math.max(0,us.reduce((s,x)=>s+Math.max(0,x.hp),0)/us.reduce((s,x)=>s+x.max,0))}});
- return{t,ra:rem(A,TA),rb:rem(B,TB),pa:per(SA,A),pb:per(SB,B)}}
+ return{t,ra:rem(A,TA),rb:rem(B,TB),pa:per(SA,A),pb:per(SB,B),fr}}
 // Duelo 1 vs 1
 function duel(A,la,B,lb){
  const ah=canHit(A,B),bh=canHit(B,A);
@@ -745,8 +777,7 @@ const pick=v=>!v?null:v.startsWith('r:')?byName(v.slice(2)):norm(coll.map(norm).
 function runScenario(){
  const c=eff(card,mode);if(c.type==='hechizo'){$('#scBox').classList.add('hide');$('#scSpell').classList.remove('hide');return}
  $('#scBox').classList.remove('hide');$('#scSpell').classList.add('hide');
- const lv=+$('#d-lv').value||11,P=pick($('#sc-p').value),R1=pick($('#sc-r').value),R2=pick($('#sc-r2').value);if(!R1)return;
- const A=(P?[{c:P,l:lv}]:[]).concat([{c,l:+card.level}]),B=[{c:R1,l:lv}].concat(R2?[{c:R2,l:lv}]:[]);
+ const {A,B}=scTeams();if(!B.length)return;
  const s=sim(A,B),win=s.rb===0&&s.ra>0,lose=s.ra===0&&s.rb>0;
  const eA=A.reduce((x,g)=>x+g.c.elixir,0),eB=B.reduce((x,g)=>x+g.c.elixir,0);
  const row=g=>`${esc(g.c.name||'Tu carta')}: ${g.r>0?fmt(g.r*100)+'% de vida':'muerto'}`;
@@ -804,9 +835,122 @@ function render(){
  document.querySelectorAll('.t-build').forEach(e=>e.classList.toggle('hide',!bd));
  $('#l-dmg').textContent=sp?'Daño':'Daño por golpe';
  $('.evo-f').classList.toggle('hide',!card.evo.on);$('.hero-f').classList.toggle('hide',!card.hero.on);
- renderCard();renderVerdict();renderLevels();renderDuels();renderCombos();renderDeck();suggestions(ratio(eff(card,'normal')));renderRework();
+ renderCard();renderVerdict();renderLevels();renderDuels();renderCombos();renderDeck();renderVersus();buildSlots();suggestions(ratio(eff(card,'normal')));renderRework();
  const {img,...rest}=card;$('#exp').value=JSON.stringify(rest);
  $('#b-undo').disabled=!undo.length;store.set('forja-actual',card)}
+
+// ---- Pelea animada ----
+let anim=0;
+function scTeams(){const c=eff(card,mode),lv=+$('#d-lv').value||11,P=pick($('#sc-p').value),R1=pick($('#sc-r').value),R2=pick($('#sc-r2').value);
+ return{A:(P?[{c:P,l:lv}]:[]).concat([{c,l:+card.level}]),B:R1?[{c:R1,l:lv}].concat(R2?[{c:R2,l:lv}]:[]):[]}}
+const ini=n=>{const w=String(n||'?').replace(/[^\p{L}\s]/gu,'').split(/\s+/).filter(x=>x.length>2);return((w[0]||'?')[0]+((w[1]||'')[0]||'')).toUpperCase()};
+function playFight(){
+ const c=eff(card,mode);if(c.type==='hechizo')return;const {A,B}=scTeams();if(!B.length)return;
+ const s=sim(A,B,true),fr=s.fr,svg=$('#anim');cancelAnimationFrame(anim);
+ const W=svg.clientWidth||600,H=svg.clientHeight||240,tile=W/20,cx=W/2;
+ const lay=(us,dir,f)=>{const out=[];const groups={};us.forEach((u,i)=>{(groups[u[3]]=groups[u[3]]||[]).push(i)});
+  for(const g in groups){const ids=groups[g],n=ids.length,step=Math.min(26,150/n);ids.forEach((i,k)=>{const off=(f.d/2+.4)*tile+g*1.4*tile+(k%2)*.35*tile;out[i]=[Math.max(16,Math.min(W-16,cx+dir*off)),H/2+12+(k-(n-1)/2)*step,n>6?8:13]})}return out};
+ const team=(us,col,dir,f,names)=>{const P=lay(us,dir,f);return us.map((u,i)=>{const [x,y,r]=P[i],dead=u[0]<=0,hit=f.t-u[1]<.2;
+  return`<g opacity="${dead?.15:1}"><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${hit?'#ffe14d':'#fff'}" stroke-width="${hit?4:2}"/>${r>9?`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc(ini(names[u[3]]))}</text>`:''}<rect x="${x-14}" y="${y-r-9}" width="28" height="5" rx="2" fill="rgba(0,0,0,.45)"/><rect x="${x-14}" y="${y-r-9}" width="${28*Math.max(0,u[0])}" height="5" rx="2" fill="${u[0]>.5?'#3ee07a':u[0]>.25?'#f5b82e':'#ff5a5a'}"/></g>`}).join('')};
+ const na=A.map(g=>g.c.name||'Tu carta'),nb=B.map(g=>g.c.name);
+ const draw=f=>{svg.innerHTML=`<rect width="${W}" height="${H}" fill="#57a347"/><rect x="${cx-tile*.7}" y="0" width="${tile*1.4}" height="${H}" fill="#3d8fd6"/><rect x="${cx-tile*1.1}" y="${H/2-30}" width="${tile*2.2}" height="84" rx="6" fill="#b88b55"/>
+  <text x="12" y="22" font-size="13" font-weight="800" fill="#fff">${esc(na.join(' + '))}</text><text x="${W-12}" y="22" text-anchor="end" font-size="13" font-weight="800" fill="#fff">${esc(nb.join(' + '))}</text>
+  <text x="${cx}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${fmt(f.t,1)} s</text>${team(f.a,'#1f4fbf',-1,f,na)}${team(f.b,'#d6383a',1,f,nb)}`};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(fr[fr.length-1]);return}
+ const speed=Math.max(1,s.t/10),start=performance.now();
+ const stepF=now=>{const i=Math.min(fr.length-1,Math.floor((now-start)/1000*speed/.1));draw(fr[i]);if(i<fr.length-1)anim=requestAnimationFrame(stepF)};
+ anim=requestAnimationFrame(stepF)}
+
+// ---- Constructor de mazos ----
+const ARCHDECK={'Beatdown':['Gólem','Bebé dragón','Mago','Mini P.E.K.K.A','Tronco','Bola de fuego','Esbirros','Gigante'],'Ciclo rápido':['Montapuercos','Mosquetera','Cañón','Tronco','Descarga','Ejército de esqueletos','Esbirros','Valquiria'],
+ 'Control':['Torre infernal','Valquiria','Electromago','Mosquetera','Rayo','Tronco','Caballero','Montapuercos'],'Puente':['Bandida','Leñador','Mini P.E.K.K.A','Montapuercos','Electromago','Tronco','Bola de fuego','Esbirros'],
+ 'Cebo de hechizos':['Duendes','Ejército de esqueletos','Esbirros','Montapuercos','Tesla','Tronco','Cohete','Bombardero'],'Asedio':['Tesla','Cañón','Arqueras','Caballero','Tronco','Cohete','Ejército de esqueletos','Esbirros'],
+ 'Aéreo':['Globo bombástico','Bebé dragón','Dragón infernal','Esbirros','Mosquetera','Flechas','Rayo','Caballero']};
+let deck=store.get('forja-mazo',null);if(!Array.isArray(deck)||deck.length!==7)deck=Array(7).fill('');
+const keyCard=k=>!k?null:k.startsWith('r:')?byName(k.slice(2)):(()=>{const x=coll.find(c=>c.name===k.slice(2));return x?norm(x):null})();
+const catsOf=c=>c===card?card.cats:(c.cats&&c.cats.length?c.cats:autoCats(c));
+function cardOpts(withNone){
+ const g=(t,l)=>`<optgroup label="${l}">`+REF.filter(c=>c.type===t).map(c=>`<option value="r:${esc(c.name)}">${esc(c.name)} (${c.elixir})</option>`).join('')+'</optgroup>';
+ const mine=coll.filter(c=>c.name&&c.name!==card.name);
+ return(withNone?'<option value="">— Vacío —</option>':'')+g('tropa','Tropas')+g('estructura','Estructuras')+g('hechizo','Hechizos')+(mine.length?'<optgroup label="Tu colección">'+mine.map(c=>`<option value="c:${esc(c.name)}">${esc(c.name)} (${esc(c.elixir)})</option>`).join('')+'</optgroup>':'')}
+function buildSlots(){
+ const o=cardOpts(true);
+ $('#deckSlots').innerHTML=`<div class="slot mine"><small>Tu carta</small><b>${esc(card.name||'Sin nombre')}</b><span class="e">${esc(card.elixir)} de elixir</span></div>`+
+  deck.map((k,i)=>`<div class="slot"><label for="ds${i}"><small>Carta ${i+2}</small></label><select id="ds${i}" data-i="${i}">${o}</select></div>`).join('');
+ deck.forEach((k,i)=>{const s=$('#ds'+i);s.value=k;if(s.value!==k){s.value='';deck[i]=''}});
+ $('#deckSlots').querySelectorAll('select').forEach(s=>s.onchange=()=>{deck[+s.dataset.i]=s.value;store.set('forja-mazo',deck);deckStats()});
+ deckStats()}
+function deckStats(){
+ const cs=[card].concat(deck.map(keyCard).filter(Boolean)),n=cs.length;
+ const names=cs.map(c=>c.name),dup=names.filter((x,i)=>names.indexOf(x)!==i);
+ const has=k=>cs.filter(c=>catsOf(c).includes(k)).length;
+ const air=cs.filter(c=>c.type==='hechizo'||(c.tg==='ambos'&&c.dmg>0)).length;
+ const avgE=cs.reduce((s,c)=>s+c.elixir,0)/n,cyc=cs.map(c=>c.elixir).sort((a,b)=>a-b).slice(0,4).reduce((a,b)=>a+b,0);
+ const checks=[['Ataca torres',has('wincon')+has('asedio')>=1,'sin una carta que vaya a la torre, cuesta ganar'],['Antiaéreo (2 o más)',air>=2,'un globo o un dragón te pasan por arriba'],['Hechizo chico',has('hchico')>=1,'los enjambres te van a complicar'],['Hechizo grande',has('hgrande')>=1,'no podés rematar torres ni limpiar soportes'],['Daño en área',has('area')+cs.filter(c=>c.spl).length>=1,'un ejército de esqueletos te arruina'],['Tanque o mini tanque',has('tanque')+has('minitanque')>=1,'nadie aguanta los golpes por tu equipo'],['Defensa contra tanques',has('defensa')+has('dps')>=1,'un Gólem o un P.E.K.K.A te pasa por encima']];
+ const ok=checks.filter(x=>x[1]).length;
+ let sc=30+ok*10-Math.max(0,avgE-4.3)*25-Math.max(0,2.6-avgE)*25-dup.length*15-(8-n)*5;sc=Math.max(0,Math.min(100,Math.round(sc)));
+ const U=new Set(cs.flatMap(catsOf));const arch=ARCH.map(([nm,,w])=>[nm,Object.entries(w).reduce((a,[k,v])=>a+(U.has(k)?v:0),0)]).sort((a,b)=>b[1]-a[1])[0][0];
+ const lbl=sc>=85?'Mazo de torneo':sc>=65?'Sólido':sc>=45?'Jugable':'Le falta trabajo';
+ $('#deckStats').innerHTML=`<div class="hd"><b class="disp" style="font-size:26px">${lbl}</b><span class="disp" style="font-size:26px">${sc}/100</span></div><div class="bar"><i style="width:${sc}%"></i></div>
+  <ul class="stats" style="margin-top:12px"><li><small>Elixir promedio</small><b>${fmt(avgE,1)}</b></li><li><small>Ciclo de 4</small><b>${cyc} de elixir</b></li><li><small>Cartas</small><b>${n} de 8</b></li><li><small>Estilo</small><b>${arch}</b></li></ul>
+  ${avgE>4.3?'<p class="neg">Muy pesado: vas a pasar mucho tiempo esperando elixir.</p>':avgE<2.6?'<p class="neg">Muy liviano: no vas a poder frenar empujes grandes.</p>':''}${dup.length?`<p class="neg">Repetida: ${esc([...new Set(dup)].join(', '))}. Un mazo no puede tener la misma carta dos veces.</p>`:''}${n<8?`<p class="muted">Faltan ${8-n} cartas.</p>`:''}`;
+ $('#deckChecks').innerHTML='<h3 style="margin-bottom:8px">Lo que tiene que tener</h3><ul class="why">'+checks.map(([t,v,w])=>`<li class="${v?'up':'down'}"><b>${t}</b>${v?'':': '+w}</li>`).join('')+'</ul>'}
+function autoDeck(){
+ const C=new Set(card.cats);
+ const best=ARCH.map(([n,,w,ex])=>[n,20+Object.entries(w).reduce((a,[k,v])=>a+(C.has(k)?v:0),0)+ex(card)]).sort((a,b)=>b[1]-a[1])[0][0];
+ let fav=ARCHDECK[best].filter(n=>n!==card.name);
+ for(const r of['wincon','tanque','hgrande','hchico','asedio'])if(C.has(r)){const i=fav.findIndex(n=>autoCats(byName(n)).includes(r));if(i>=0)fav.splice(i,1)}
+ for(const c of REF)if(fav.length<7&&!fav.includes(c.name)&&c.name!==card.name)fav.push(c.name);
+ deck=fav.slice(0,7).map(n=>'r:'+n);store.set('forja-mazo',deck);buildSlots();toast(`Mazo ${best} armado`)}
+
+// ---- Cara a cara ----
+function renderVersus(){
+ const o=$('#vs-sel'),v=o.value;o.innerHTML=cardOpts(false);o.value=v&&[...o.options].some(x=>x.value===v)?v:'r:Caballero';
+ const a=eff(card,mode),b=keyCard(o.value);if(!b){$('#vsOut').innerHTML='';return}
+ const sa=a.type==='hechizo',sb=b.type==='hechizo';
+ const tot=c=>c.hp*nunits(c),dps=c=>c.dmg/Math.max(.1,c.hs)*nunits(c);
+ const rows=[['Elixir',a.elixir,b.elixir,-1],['Índice de balance',ratio(a),ratio(b),1,2]];
+ if(!sa&&!sb)rows.push(['Vida total',tot(a),tot(b),1],['Daño por segundo (total)',dps(a),dps(b),1],['Daño por golpe',a.dmg,b.dmg,1],['Alcance',a.range,b.range,1,1],['Velocidad',a.type==='tropa'?SPD[a.spd]:0,b.type==='tropa'?SPD[b.spd]:0,1,2,x=>x?SPDN[Object.keys(SPD).find(k=>SPD[k]===x)]:'No se mueve'],['Pega al aire',a.tg==='ambos'&&a.dmg>0?1:0,b.tg==='ambos'&&b.dmg>0?1:0,1,0,x=>x?'Sí':'No']);
+ else if(sa&&sb)rows.push(['Daño',a.dmg,b.dmg,1],['Radio',a.rad,b.rad,1,1],['Daño a torres',a.dmg*a.tw/100,b.dmg*b.tw/100,1]);
+ else rows.push(['Daño por golpe',a.dmg,b.dmg,1]);
+ const cell=(x,y,dir,d,f)=>{const better=dir*(x-y)>1e-9;return`<td class="n ${better?'pos':''}">${f?f(x):fmt(x,d||0)}</td>`};
+ let duelTxt='';
+ if(!sa&&!sb){const r=duel(a,+card.level,b,11);duelTxt=r.res==='nada'?'No se pueden pegar entre sí.':r.res==='ign'?`Tu carta la ignora y va a la torre; ${esc(b.name)} la frena en ${fmt(r.t,1)} s.`:r.res==='sup'?`Tu carta no pelea: aguanta ${fmt(r.t,1)} s.`:r.res==='win'?`En duelo, <span class="pos">gana tu carta</span> en ${fmt(r.t,1)} s con ${fmt(r.ra*100)}% de vida.`:r.res==='lose'?`En duelo, <span class="neg">gana ${esc(b.name)}</span> en ${fmt(r.t,1)} s con ${fmt(r.rb*100)}% de vida.`:'En duelo, empatan.'}
+ else if(sa&&!sb){const k=a.dmg*sc(+card.level)>=(b.hp+abVal(b,'escudo'))*sc(11);duelTxt=k?`Tu hechizo <span class="pos">elimina</span> a ${esc(b.name)} de un golpe.`:`Tu hechizo le deja ${fmt((1-a.dmg*sc(+card.level)/(b.hp*sc(11)))*100)}% de vida.`}
+ else if(!sa&&sb){const k=b.dmg*sc(11)>=(a.hp+abVal(a,'escudo'))*sc(+card.level);duelTxt=k?`${esc(b.name)} <span class="neg">elimina</span> a tu carta de un golpe.`:`Tu carta sobrevive a ${esc(b.name)}.`}
+ $('#vsOut').innerHTML=`<table><thead><tr><th>Stat (nivel 11)</th><th class="n">${esc(card.name||'Tu carta')}</th><th class="n">${esc(b.name)}</th></tr></thead><tbody>${rows.map(([l,x,y,dir,d,f])=>`<tr><td>${l}</td>${cell(x,y,dir,d,f)}${cell(y,x,dir,d,f)}</tr>`).join('')}</tbody></table><p style="margin-top:12px">${duelTxt}</p>`}
+
+// ---- Carta sorpresa ----
+const RN1=['Guardián','Hechicera','Coloso','Jinete','Arquera','Espíritu','Bestia','Centinela','Duende','Dragón','Cañonera','Caballera','Gárgola','Druida','Alquimista','Bardo'];
+const RN2=['de Hielo','del Pantano','de Cristal','Oxidado','de la Tormenta','Sombrío','de Lava','del Puente','Real','de Hueso','Eléctrico','de Arena','Errante','de las Runas','Lunar','del Bosque'];
+const RS={tropa:['Golpe Estelar','Cascada','Torbellino'],hechizo:['Lluvia de','Trampa de','Estallido de'],estructura:['Torre de','Fuente de','Atalaya de']};
+function randomCard(){
+ const P=a=>a[Math.floor(Math.random()*a.length)],rnd=(a,b)=>a+Math.random()*(b-a),r10=x=>Math.max(10,Math.round(x/10)*10),q=Math.random();
+ const type=q<.7?'tropa':q<.85?'hechizo':'estructura';
+ const c=norm({type,rarity:P(['comun','comun','especial','especial','epica','epica','legendaria','campeon'])});
+ if(type==='hechizo'){c.elixir=Math.round(rnd(1,6.4));c.dmg=r10(c.elixir*rnd(140,210));c.rad=P([2,2.5,3,3.5,4]);c.tw=P([20,25,30,35]);c.name=P(RS.hechizo)+' '+P(['Escarcha','Brasas','Espinas','Rayos','Ceniza','Burbujas']);c.purpose=P(['atacar','atacar','control'])}
+ else if(type==='estructura'){c.elixir=Math.round(rnd(3,6.4));c.hp=r10(c.elixir*rnd(250,400));c.dmg=r10(c.elixir*rnd(35,60));c.hs=P([.8,1,1.1,1.3]);c.range=P([5,5.5,6,7]);c.tg=P(['tierra','ambos']);c.life=P([30,35,40]);c.name=P(RS.estructura)+' '+P(['Obsidiana','Musgo','Hielo','Huesos','Cobre']);c.purpose=P(['atacar','atacar','generador'])}
+ else{c.elixir=Math.round(rnd(2,7.4));c.cnt=Math.random()<.2?Math.round(rnd(2,5)):1;c.hp=r10(c.elixir*rnd(250,520)/Math.pow(c.cnt,.8));c.dmg=r10(c.elixir*rnd(35,80)/Math.pow(c.cnt,.7));c.hs=P([.8,1,1.1,1.2,1.4,1.5,1.8]);
+  c.range=Math.random()<.35?P([4,5,5.5,6]):1;c.tg=P(['tierra','tierra','ambos','edificios']);c.spd=P(['lenta','media','media','rapida','muyrapida']);c.air=Math.random()<.2;c.spl=Math.random()<.25;c.name=P(RN1)+' '+P(RN2);
+  c.purpose=P(['atacar','atacar','atacar','tanque','spam','doble','control','mecanica']);if(c.purpose==='tanque'){c.hp=r10(c.hp*1.6);c.dmg=r10(c.dmg*.6)}}
+ const pool=type==='hechizo'?['ralen','aturde','empuje']:ABIL.map(a=>a[0]);
+ for(let i=Math.floor(Math.random()*3);i>0;i--){const k=P(pool);if(!c.ab.includes(k)){const a=AB[k];c.ab.push(k);c.abv[k]=Math.max(a.min,Math.min(a.max,Math.round(a.def*rnd(.6,1.4)/a.st)*a.st))}}
+ if(c.ab.includes('cura')&&Math.random()<.5){c.purpose='curador';c.dmg=0}
+ for(let i=0;i<5;i++){const r=rel(c,ratio(c));if(Math.abs(r-1)<.05)break;const f=Math.pow(1/r,.9);if(type==='hechizo')c.dmg=r10(c.dmg*f);else{c.hp=r10(c.hp*f);if(c.dmg>0)c.dmg=r10(c.dmg*f)}}
+ c.desc=P([`Nadie sabe de dónde salió ${c.name}, pero ya es leyenda en la arena.`,`Dicen que ${c.name} nunca perdió un duelo en el puente.`,`${c.name} llegó en la última temporada y cambió el meta.`,`Cuando aparece ${c.name}, el rival guarda el elixir y reza.`]);
+ return c}
+
+// ---- Torneo ----
+function tournament(){
+ const mine=coll.map(norm).filter(c=>c.type!=='hechizo'&&c.name);
+ if(card.type!=='hechizo'&&!mine.some(c=>c.name===card.name))mine.unshift(norm(card));
+ const ps=mine.map(c=>Object.assign(c,{mine:true})).concat($('#t-refs').checked?UNITS:[]);
+ if(ps.length<2){$('#tourOut').innerHTML='<p class="muted">Necesitás al menos 2 tropas o estructuras (guardá más cartas o sumá las de referencia).</p>';return}
+ const T=ps.map(c=>({c,pj:0,g:0,e:0,p:0,tr:0}));
+ for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const r=duel(T[i].c,11,T[j].c,11);if(!['win','lose','tie'].includes(r.res))continue;
+  T[i].pj++;T[j].pj++;T[i].tr+=r.tr;T[j].tr-=r.tr;if(r.res==='win'){T[i].g++;T[j].p++}else if(r.res==='lose'){T[j].g++;T[i].p++}else{T[i].e++;T[j].e++}}
+ T.forEach(x=>x.pts=x.g*3+x.e);T.sort((a,b)=>b.pts-a.pts||b.tr-a.tr);
+ $('#tourOut').innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>#</th><th>Carta</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">Puntos</th><th class="n">Elixir ganado</th></tr></thead><tbody>${T.map((x,i)=>`<tr class="${x.c.mine?'cur':''}"><td>${i===0?'🏆':i+1}</td><td>${esc(x.c.name)}${x.c.mine?' <span class="muted">(tuya)</span>':''}</td><td class="n">${x.pj}</td><td class="n">${x.g}</td><td class="n">${x.e}</td><td class="n">${x.p}</td><td class="n"><b>${x.pts}</b></td><td class="n ${x.tr>=0?'pos':'neg'}">${sgn(x.tr)}</td></tr>`).join('')}</tbody></table>`}
 
 // Formulario
 const get=(o,k)=>k.split('.').reduce((x,y)=>x?.[y],o);
@@ -852,8 +996,12 @@ $('#d-lv').oninput=()=>{const v=+$('#d-lv').value;if(v>=1&&v<=15){renderDuels();
 $('#d-flt').onchange=renderDuels;$('#d-coll').onchange=renderDuels;
 ['#sc-p','#sc-r','#sc-r2'].forEach(s=>$(s).onchange=()=>{scTouched=true;runScenario()});
 $('#b-rework').onclick=()=>{ridx++;renderRework()};
+$('#b-fight').onclick=playFight;$('#vs-sel').onchange=renderVersus;$('#b-deckauto').onclick=autoDeck;
+$('#b-deckclear').onclick=()=>{deck=Array(7).fill('');store.set('forja-mazo',deck);buildSlots()};
+$('#b-tour').onclick=()=>{$('#tourOut').innerHTML='<p class="muted">Jugando…</p>';setTimeout(tournament,30)};
+$('#b-rand').onclick=()=>{push();card=randomCard();mode='normal';scTouched=false;fillForm();render();toast('¡Carta sorpresa!')};
 $('#b-save').onclick=()=>{const i=coll.findIndex(c=>c.name===card.name&&card.name);if(i>=0)coll[i]=structuredClone(card);else coll.unshift(structuredClone(card));
- toast(store.set('forja-coleccion',coll)?'Guardada en tu colección':'No se pudo guardar (la imagen puede ser muy pesada)');renderColl();scOpts()};
+ toast(store.set('forja-coleccion',coll)?'Guardada en tu colección':'No se pudo guardar (la imagen puede ser muy pesada)');renderColl();scOpts();buildSlots();renderVersus()};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('No se pudo copiar: probá de nuevo')}};
 const unesc=s=>s.replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 $('#b-copy').onclick=()=>copy($('#exp').value,'Código copiado');
