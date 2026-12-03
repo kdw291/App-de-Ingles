@@ -143,6 +143,7 @@ tr.cur td{background:color-mix(in srgb,var(--elx) 14%,transparent);font-weight:8
 #deckStats .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .themeb{background:rgba(255,255,255,.16);box-shadow:none;border:1.5px solid rgba(255,255,255,.4)}
 .collbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.collbar>div{flex:1 1 200px;max-width:320px}
+.chalgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .hide{display:none!important}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 footer{font-size:13px;color:var(--mute)}
@@ -153,7 +154,7 @@ footer{font-size:13px;color:var(--mute)}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Forja de Cartas</h1><button type="button" id="b-theme" class="themeb">Tema: automático</button></div>
   <p>Diseñá tu propia carta estilo Clash Royale, mirá cómo escala por nivel, ponela a pelear, armale un mazo y descubrí si está rota o es un adorno. Herramienta de fans, no oficial.</p>
   <nav class="scroll" aria-label="Secciones">
-    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#armar">Armá tu mazo</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
+    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#armar">Armá tu mazo</a><a href="#desafios">Desafíos</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
   </nav>
 </div></header>
 
@@ -223,6 +224,7 @@ footer{font-size:13px;color:var(--mute)}
         <div class="row">
           <div class="f"><label for="f-evo-w">Fuerza de la habilidad</label><select id="f-evo-w" data-k="evo.w"><option value="0.05">Leve</option><option value="0.12">Media</option><option value="0.2">Fuerte</option></select></div>
         </div>
+        <div class="f"><label>Habilidades extra de la evolución</label><div class="abil" id="evoab"></div></div>
         <div class="f"><label for="f-evo-txt">Habilidad evolucionada</label><textarea id="f-evo-txt" data-k="evo.txt" maxlength="200"></textarea></div>
       </div>
     </fieldset>
@@ -341,7 +343,14 @@ footer{font-size:13px;color:var(--mute)}
   <div class="two" style="margin-top:16px"><div class="panel fit" id="deckStats"></div><div class="panel" id="deckChecks"></div></div>
 </div></section>
 
-<section class="band" id="parche" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
+<section class="band" id="desafios" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>Desafíos de diseño</h2>
+  <p class="muted">Se marcan solos cuando la carta de la forja los cumple. ¿Podés con todos?</p>
+  <div id="chalSum" style="max-width:420px;margin:10px 0 14px"></div>
+  <div class="fit chalgrid" id="chal"></div>
+</div></section>
+
+<section class="band" id="parche"><div class="wrap two">
   <div>
     <h2>Buffs y nerfeos sugeridos</h2>
     <p class="muted">Lo que habría que tocar para dejarla balanceada (índice ≈ 1,00). Tocá “Aplicar” y mirá el cambio; siempre podés deshacer.</p>
@@ -363,6 +372,7 @@ footer{font-size:13px;color:var(--mute)}
   <p class="muted">Se guarda en este navegador. Para pasarla a otro lado, copiá el código y pegalo allá.</p>
   <div class="collbar"><div><label for="c-q">Buscar</label><input id="c-q" type="search" placeholder="Nombre…"></div><div><label for="c-sort">Ordenar por</label><select id="c-sort"><option value="rec">Más recientes</option><option value="name">Nombre</option><option value="elx">Elixir</option><option value="rar">Calidad</option><option value="idx">Índice de balance</option></select></div></div>
   <div class="coll" id="coll"></div>
+  <div class="panel" style="margin-top:18px"><h3 id="histTitle">Versiones</h3><p class="muted">Cada vez que guardás, queda anotado qué cambió y cómo quedó el índice.</p><div class="fit" id="hist" style="margin-top:10px"></div></div>
   <div class="panel" style="margin-top:18px"><h3>Torneo de tu colección</h3><p class="muted">Todas contra todas a nivel 11: ganar da 3 puntos, empatar 1. Las que solo atacan torres o no pelean no suman partidos.</p>
     <label class="chk"><input type="checkbox" id="t-refs">Sumar las cartas de referencia</label>
     <div class="btns"><button type="button" id="b-tour">Jugar el torneo</button></div><div id="tourOut"></div></div>
@@ -457,9 +467,9 @@ const UNITS=REF.filter(c=>c.type!=='hechizo'),SPELLS=REF.filter(c=>c.type==='hec
 const byName=n=>REF.find(c=>c.name===n);
 
 const base=()=>({name:'',type:'tropa',rarity:'comun',purpose:'atacar',elixir:3,level:11,hp:1000,dmg:150,hs:1.2,spd:'media',range:1,tg:'tierra',air:false,cnt:1,spl:false,rad:2.5,tw:30,life:30,desc:'',img:'',ab:[],abv:{},cats:[],catsAuto:true,
- evo:{on:false,cyc:2,hp:10,dmg:10,w:.12,txt:''},hero:{on:false,name:'',cost:2,hp:10,dmg:10,w:.16,txt:''}});
+ evo:{on:false,cyc:2,hp:10,dmg:10,w:.12,txt:'',ab:[],abv:{}},hero:{on:false,name:'',cost:2,hp:10,dmg:10,w:.16,txt:''}});
 function norm(o){const b=base();if(!o||typeof o!=='object')return b;const c=Object.assign(b,structuredClone(o));
- c.evo=Object.assign(base().evo,o.evo);c.hero=Object.assign(base().hero,o.hero);
+ c.evo=Object.assign(base().evo,structuredClone(o.evo||{}));c.evo.ab=Array.isArray(c.evo.ab)?c.evo.ab.filter(k=>AB[k]):[];c.evo.abv=c.evo.abv&&typeof c.evo.abv==='object'?c.evo.abv:{};c.hero=Object.assign(base().hero,o.hero);
  if(!RAR[c.rarity])c.rarity='comun';if(!TYPE[c.type])c.type='tropa';if(!SPD[c.spd])c.spd='media';if(!TGN[c.tg])c.tg='tierra';if(!PURP[c.purpose])c.purpose='atacar';
  for(const k of['elixir','level','hp','dmg','hs','range','cnt','rad','tw','life']){c[k]=+c[k];if(!isFinite(c[k]))c[k]=b[k]}
  c.elixir=Math.max(1,Math.min(10,c.elixir));c.hs=Math.max(.1,c.hs);c.cnt=Math.max(1,Math.min(20,c.cnt|0));
@@ -490,7 +500,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 const nunits=c=>c.type==='tropa'?Math.max(1,c.cnt|0):1;
 
 function eff(c,m){const o=structuredClone(c);o.w=0;
- if(m==='evo'&&c.evo.on){o.hp=c.hp*(1+c.evo.hp/100);o.dmg=c.dmg*(1+c.evo.dmg/100);o.w=+c.evo.w}
+ if(m==='evo'&&c.evo.on){o.hp=c.hp*(1+c.evo.hp/100);o.dmg=c.dmg*(1+c.evo.dmg/100);o.w=+c.evo.w;o.ab=[...new Set([...(c.ab||[]),...(c.evo.ab||[])])];o.abv=Object.assign({},c.abv,c.evo.abv)}
  if(m==='hero'&&c.hero.on){o.hp=c.hp*(1+c.hero.hp/100);o.dmg=c.dmg*(1+c.hero.dmg/100);o.w=+c.hero.w}
  return o}
 const canHit=(a,b)=>a.type!=='hechizo'&&a.dmg>0&&(a.tg==='edificios'?b.type==='estructura':(b.air?a.tg==='ambos':true));
@@ -723,7 +733,7 @@ function renderCard(){
  if(card.purpose!=='atacar')d+=`<br><b>Propósito:</b> ${esc(PURP[card.purpose][0])}`;
  if(ab.length)d+=`<br><b>Habilidades:</b> ${esc(ab.join(' · '))}`;
  if(card.cats.length)d+=`<br><b>Categorías:</b> ${esc(card.cats.map(k=>CATN[k]).join(', '))}`;
- if(mode==='evo'&&card.evo.on)d+=`<br><b>Evo (cada ${card.evo.cyc} ciclo${card.evo.cyc>1?'s':''}):</b> ${esc(card.evo.txt)}`;
+ if(mode==='evo'&&card.evo.on){d+=`<br><b>Evo (cada ${card.evo.cyc} ciclo${card.evo.cyc>1?'s':''}):</b> ${esc(card.evo.txt)}`;const ea=abTxt({ab:card.evo.ab,abv:card.evo.abv});if(ea.length)d+=`<br><b>Habilidades de la evo:</b> ${esc(ea.join(' · '))}`}
  if(mode==='hero'&&card.hero.on)d+=`<br><b>${esc(card.hero.name||'Habilidad')} (${esc(card.hero.cost)} de elixir):</b> ${esc(card.hero.txt)}`;
  $('#desc').innerHTML=d;
  document.querySelectorAll('.seg button').forEach(b=>{const m=b.dataset.m;b.disabled=m!=='normal'&&!card[m].on;b.setAttribute('aria-pressed',m===mode)});
@@ -733,7 +743,7 @@ function renderVerdict(){
  const pos=Math.max(1,Math.min(99,(rr-.5)/1.3*100));
  $('#verdict').style.background=`linear-gradient(150deg,${t[3]},#14183a)`;
  $('#verdict').innerHTML=`<div style="opacity:.85;font-weight:700;font-size:14px">Veredicto${mode!=='normal'?' ('+(mode==='evo'?'evolución':'héroe')+')':''}</div>
- <div class="big">${t[1]} · ${fmt(r,2)}</div><div style="margin-top:4px">${t[2]} ${c.type==='hechizo'?`Elimina ${fmt(wr*100)}% de las tropas de referencia de un golpe.`:c.dmg<=0?'No pelea sola: mirá los combos.':`Gana ${fmt(wr*100)}% de sus duelos a nivel 11.`}${ctr!==1?` Para su propósito, lo ideal es ${fmt(ctr,2)}.`:''}</div>
+ <div class="big">${t[1]} · ${fmt(r,2)}</div><div style="margin-top:4px">${t[2]} ${c.type==='hechizo'?`Elimina ${fmt(wr*100)}% de las tropas de referencia de un golpe.`:c.dmg<=0?'No pelea sola: mirá los combos.':`Gana ${fmt(wr*100)}% de sus duelos a nivel 11.`}${ctr!==1?` Para su propósito, lo ideal es ${fmt(ctr,2)}.`:''}${card.evo.on?(()=>{const rn=ratio(eff(card,'normal')),re=ratio(eff(card,'evo')),k=+card.evo.cyc;return` Sale evolucionada 1 de cada ${k+1} veces: índice promedio ${fmt((rn*k+re)/(k+1),2)} (normal ${fmt(rn,2)}, evo ${fmt(re,2)}).`})():''}</div>
  <div class="meter" aria-hidden="true"><i style="left:${pos}%"></i></div><div class="ticks"><span>Inservible</span><span>Balanceada</span><span>Rota</span></div>`;
  const L=explain(c);
  $('#why').innerHTML=L.map(([v,txt])=>`<li class="${v>4?'up':v<-4?'down':'eq'}">${txt}</li>`).join('');
@@ -825,7 +835,7 @@ function suggestions(r){
  const ks=(c.ab||[]).filter(k=>AB[k]).sort((a,b)=>(b==='cura')-(a==='cura')).slice(0,2);
  for(const k of ks){const a=AB[k],v=abVal(c,k),f=k==='cura'&&c.purpose==='curador'?(nerf?1/rr:Math.min(1.6,1/rr)):(nerf?.7:1.3);const nv=Math.max(a.min,Math.min(a.max,+(v*f).toFixed(a.st<1?1:0)));if(nv!==v)out.push([`${a.n.replace(/ \(.*\)/,'')}: ${fmt(v,v%1?1:0)} → ${fmt(nv,nv%1?1:0)} ${a.u}`,{abv:Object.assign({},c.abv,{[k]:nv})}])}
  $('#sugg').innerHTML=`<div class="muted"><b>${nerf?'Nerfeos':'Buffs'}</b> posibles (elegí uno):</div>`+out.map((o,i)=>`<div class="it"><span>${o[0]}</span><button type="button" data-s="${i}" class="${nerf?'':'gold'}">Aplicar</button></div>`).join('');
- $('#sugg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{const [txt,ch]=out[+b.dataset.s];const before=ratio(eff(card,'normal'));push();Object.assign(card,ch);fillForm();render();
+ $('#sugg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{const [txt,ch]=out[+b.dataset.s];const before=ratio(eff(card,'normal'));if(rel(card,before)>=1.55)card._wasBroken=true;push();Object.assign(card,ch);fillForm();render();if(card._wasBroken&&bal(eff(card,'normal'))){delete card._wasBroken;winChal('c11')}
   notes.unshift(`${esc(card.name||'Carta')}: ${esc(txt)}. Índice ${fmt(before,2)} → ${fmt(ratio(eff(card,'normal')),2)}`);renderNotes();toast('Cambio aplicado')});
 }
 const REWORKS={
@@ -855,7 +865,7 @@ function render(){
  document.querySelectorAll('.t-build').forEach(e=>e.classList.toggle('hide',!bd));
  $('#l-dmg').textContent=sp?'Daño':'Daño por golpe';
  $('.evo-f').classList.toggle('hide',!card.evo.on);$('.hero-f').classList.toggle('hide',!card.hero.on);
- renderCard();renderVerdict();renderLevels();renderDuels();renderCombos();renderDeck();renderVersus();buildSlots();suggestions(ratio(eff(card,'normal')));renderRework();
+ renderCard();renderVerdict();renderLevels();renderDuels();renderCombos();renderDeck();renderVersus();buildSlots();renderHist();checkChal();suggestions(ratio(eff(card,'normal')));renderRework();
  const {img,...rest}=card;$('#exp').value=JSON.stringify(rest);
  $('#b-undo').disabled=!undo.length;store.set('forja-actual',card)}
 
@@ -908,7 +918,7 @@ function deckStats(){
  const avgE=cs.reduce((s,c)=>s+c.elixir,0)/n,cyc=cs.map(c=>c.elixir).sort((a,b)=>a-b).slice(0,4).reduce((a,b)=>a+b,0);
  const checks=[['Ataca torres',has('wincon')+has('asedio')>=1,'sin una carta que vaya a la torre, cuesta ganar'],['Antiaéreo (2 o más)',air>=2,'un globo o un dragón te pasan por arriba'],['Hechizo chico',has('hchico')>=1,'los enjambres te van a complicar'],['Hechizo grande',has('hgrande')>=1,'no podés rematar torres ni limpiar soportes'],['Daño en área',has('area')+cs.filter(c=>c.spl).length>=1,'un ejército de esqueletos te arruina'],['Tanque o mini tanque',has('tanque')+has('minitanque')>=1,'nadie aguanta los golpes por tu equipo'],['Defensa contra tanques',has('defensa')+has('dps')>=1,'un Gólem o un P.E.K.K.A te pasa por encima']];
  const ok=checks.filter(x=>x[1]).length;
- let sc=30+ok*10-Math.max(0,avgE-4.3)*25-Math.max(0,2.6-avgE)*25-dup.length*15-(8-n)*5;sc=Math.max(0,Math.min(100,Math.round(sc)));
+ let sc=30+ok*10-Math.max(0,avgE-4.3)*25-Math.max(0,2.6-avgE)*25-dup.length*15-(8-n)*5;sc=Math.max(0,Math.min(100,Math.round(sc)));lastDeckScore=sc;if(sc>=85&&!chal.c7)setTimeout(()=>winChal('c7'),0);
  const U=new Set(cs.flatMap(catsOf));const arch=ARCH.map(([nm,,w])=>[nm,Object.entries(w).reduce((a,[k,v])=>a+(U.has(k)?v:0),0)]).sort((a,b)=>b[1]-a[1])[0][0];
  const lbl=sc>=85?'Mazo de torneo':sc>=65?'Sólido':sc>=45?'Jugable':'Le falta trabajo';
  $('#deckStats').innerHTML=`<div class="hd"><b class="disp" style="font-size:26px">${lbl}</b><span class="disp" style="font-size:26px">${sc}/100</span></div><div class="bar"><i style="width:${sc}%"></i></div>
@@ -974,22 +984,72 @@ function tournament(){
  T.forEach(x=>x.pts=x.g*3+x.e);T.sort((a,b)=>b.pts-a.pts||b.tr-a.tr);
  $('#tourOut').innerHTML=`<table class="stack" style="margin-top:12px"><thead><tr><th>#</th><th>Carta</th><th class="n">PJ</th><th class="n">G</th><th class="n">E</th><th class="n">P</th><th class="n">Puntos</th><th class="n">Elixir ganado</th></tr></thead><tbody>${T.map((x,i)=>`<tr class="${x.c.mine?'cur':''}"><td>${i===0?'🏆':i+1}</td><td>${esc(x.c.name)}${x.c.mine?' <span class="muted">(tuya)</span>':''}</td><td class="n">${x.pj}</td><td class="n">${x.g}</td><td class="n">${x.e}</td><td class="n">${x.p}</td><td class="n"><b>${x.pts}</b></td><td class="n ${x.tr>=0?'pos':'neg'}">${sgn(x.tr)}</td></tr>`).join('')}</tbody></table>`}
 
+// ---- Historial de versiones ----
+let hist=store.get('forja-hist',{});if(!hist||typeof hist!=='object'||Array.isArray(hist))hist={};
+const strip=c=>{const {img,_wasBroken,...r}=c;return r};
+const DK=[['elixir','Elixir'],['hp','Vida'],['dmg','Daño'],['hs','Vel. de ataque'],['range','Alcance'],['cnt','Unidades'],['rad','Radio'],['tw','Daño a torres'],['life','Duración'],['spd','Velocidad'],['tg','Objetivos'],['rarity','Calidad'],['purpose','Propósito'],['type','Tipo'],['air','Aérea'],['spl','Daño en área']];
+function diffTxt(a,b){a=norm(a);b=norm(b);const out=[];
+ for(const [k,n] of DK)if(String(a[k])!==String(b[k]))out.push(`${n} ${fmtV(k,a[k])} → ${fmtV(k,b[k])}`);
+ const at=abTxt(a).join(', '),bt=abTxt(b).join(', ');if(at!==bt)out.push(`Habilidades: ${at||'ninguna'} → ${bt||'ninguna'}`);
+ for(const m of['evo','hero'])if(a[m].on!==b[m].on)out.push(`${m==='evo'?'Evolución':'Héroe'} ${b[m].on?'agregada':'quitada'}`);
+ return out.join(' · ')||'Sin cambios en stats'}
+const fmtV=(k,v)=>k==='spd'?SPDN[v]:k==='tg'?TGN[v]:k==='rarity'?RAR[v]?.n:k==='purpose'?PURP[v]?.[0].replace(/ \(.*\)/,''):k==='type'?TYPE[v]:typeof v==='boolean'?(v?'sí':'no'):typeof v==='number'?fmt(v,v%1?1:0):v;
+function saveVersion(){if(!card.name)return;const L=hist[card.name]=hist[card.name]||[],d=strip(structuredClone(card)),last=L[L.length-1];
+ if(last&&JSON.stringify(last.d)===JSON.stringify(d))return;
+ L.push({t:Date.now(),d,r:ratio(eff(card,'normal')),note:last?diffTxt(last.d,d):'Primera versión'});if(L.length>20)L.shift();store.set('forja-hist',hist)}
+function renderHist(){
+ const L=(hist[card.name]||[]).map((v,i)=>({v,i})).reverse();
+ $('#histTitle').textContent=`Versiones de “${card.name||'Sin nombre'}”`;
+ $('#hist').innerHTML=L.length?L.map(({v,i})=>{const dt=new Date(v.t);return`<div class="it"><div class="hd"><b>v${i+1}</b><span class="muted">${dt.toLocaleDateString('es-AR')} ${dt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})} · índice ${fmt(v.r||0,2)} · ${tier(rel(norm(v.d),v.r||0))[1]}</span></div><p>${esc(v.note)}</p><div class="btns" style="margin-top:6px"><button type="button" class="ghost" data-hv="${i}">Cargar</button><button type="button" class="ghost" data-hc="${i}">Comparar con la de la forja</button></div><p class="muted hide" id="hcmp${i}"></p></div>`}).join(''):'<p class="muted">Todavía no hay versiones. Cada vez que guardás la carta en la colección se anota una.</p>';
+ $('#hist').querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{push();card=norm(hist[card.name][+b.dataset.hv].d);mode='normal';fillForm();render();toast('Versión cargada');location.hash='forja'});
+ $('#hist').querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.hc,e=$('#hcmp'+i);e.textContent='De esta versión a la de la forja: '+diffTxt(hist[card.name][i].d,card);e.classList.toggle('hide')})}
+
+// ---- Desafíos ----
+let chal=store.get('forja-desafios',{});if(!chal||typeof chal!=='object'||Array.isArray(chal))chal={};
+let lastDeckScore=0;
+const bal=c=>{const r=rel(c,ratio(c));return r>=.88&&r<1.12};
+const CHAL=[
+ ['c1','Barata pero brava','Una tropa de 2 de elixir o menos que le gane al Caballero.',c=>c.type==='tropa'&&c.elixir<=2&&duel(c,11,byName('Caballero'),11).res==='win'],
+ ['c2','Adiós arqueras','Un hechizo que elimine a las Arqueras de un golpe sin estar roto.',c=>c.type==='hechizo'&&c.dmg>=byName('Arqueras').hp&&rel(c,ratio(c))<1.3],
+ ['c3','Muro de 10 segundos','Una tropa de 5 o más de elixir, balanceada, que aguante 10 s contra el P.E.K.K.A.',c=>{if(c.type!=='tropa'||c.elixir<5||!bal(c))return false;const r=duel(c,11,byName('P.E.K.K.A'),11);return r.res==='win'||r.t>=10}],
+ ['c4','Pacifista','Una carta que no haga daño y quede balanceada.',c=>c.type!=='hechizo'&&c.dmg<=0&&bal(c)],
+ ['c5','Casi imbatible','Que gane el 70% de sus duelos sin estar rota.',c=>c.type!=='hechizo'&&c.dmg>0&&winrate(c,11,11)>=.7&&rel(c,ratio(c))<1.3],
+ ['c6','Un solo elixir','Una carta de 1 de elixir que no sea floja.',c=>c.elixir===1&&rel(c,ratio(c))>=.88],
+ ['c7','Mazo de torneo','Armá un mazo con tu carta que saque 85 o más.',()=>lastDeckScore>=85],
+ ['c8','Doble forma','Una carta con evolución y héroe, balanceada.',c=>card.evo.on&&card.hero.on&&bal(c)],
+ ['c9','Campeón para todos','Un campeón pensado para el jugador casual.',c=>c.rarity==='campeon'&&player(card).s<40],
+ ['c10','Cazapuercos','Una tropa o estructura que le gane al Montapuercos y te deje +1 de elixir o más.',c=>{if(c.type==='hechizo')return false;const r=duel(c,11,byName('Montapuercos'),11);return r.res==='win'&&r.tr>=1}],
+ ['c11','Diseñador responsable','Hacé una carta rotísima y nerfeala con “Aplicar” hasta dejarla balanceada.',()=>false],
+ ['c12','Primeros pasos','Una carta tutorial común, balanceada para su propósito.',c=>c.purpose==='tutorial'&&c.rarity==='comun'&&bal(c)]];
+function winChal(id){if(chal[id])return;chal[id]={n:card.name||'Sin nombre',t:Date.now()};store.set('forja-desafios',chal);const c=CHAL.find(x=>x[0]===id);toast(`¡Desafío logrado: ${c[1]}!`);renderChal()}
+let chalT=0;
+function checkChal(){clearTimeout(chalT);chalT=setTimeout(()=>{const c=eff(card,'normal');for(const [id,,,f] of CHAL)if(!chal[id]){try{if(f(c))winChal(id)}catch(e){}}},400)}
+function renderChal(){const n=CHAL.filter(c=>chal[c[0]]).length;
+ $('#chalSum').innerHTML=`<b>${n} de ${CHAL.length}</b> logrados<div class="bar"><i style="width:${n/CHAL.length*100}%"></i></div>`;
+ $('#chal').innerHTML=CHAL.map(([id,t,d])=>`<div class="it${chal[id]?' top':''}"><div class="hd"><b>${chal[id]?'✓ ':''}${t}</b>${chal[id]?`<span class="pos">Logrado con ${esc(chal[id].n)}</span>`:''}</div><p>${d}</p></div>`).join('')}
+
 // Formulario
 const get=(o,k)=>k.split('.').reduce((x,y)=>x?.[y],o);
 const set=(o,k,v)=>{const p=k.split('.'),l=p.pop();p.reduce((x,y)=>x[y],o)[l]=v};
 function fillForm(){
  document.querySelectorAll('[data-k]').forEach(el=>{const v=get(card,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
  document.querySelectorAll('#abil input[type=checkbox]').forEach(el=>{const on=card.ab.includes(el.value),n=$(`#abil input[data-ab="${el.value}"]`);el.checked=on;n.disabled=!on;n.value=on?abVal(card,el.value):AB[el.value].def});
+ document.querySelectorAll('#evoab input[type=checkbox]').forEach(el=>{const on=card.evo.ab.includes(el.value),n=$(`#evoab input[data-eab="${el.value}"]`);el.checked=on;n.disabled=!on;n.value=on?(+card.evo.abv[el.value]||AB[el.value].def):AB[el.value].def});
  $('#f-level').min=RAR[card.rarity].s}
 function push(){undo.push(JSON.stringify(card));if(undo.length>40)undo.shift()}
 let lastPush=0;
 $('#f-rarity').innerHTML=Object.entries(RAR).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 $('#f-purpose').innerHTML=Object.entries(PURP).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('#abil').innerHTML=ABIL.map(([k,n,u,def,mn,mx,st])=>`<div class="abr"><label class="chk"><input type="checkbox" value="${k}">${n}</label><div class="abv"><input type="number" data-ab="${k}" min="${mn}" max="${mx}" step="${st}" value="${def}" aria-label="Valor de ${n}"><span>${u}</span></div></div>`).join('');
+$('#evoab').innerHTML=ABIL.map(([k,n,u,def,mn,mx,st])=>`<div class="abr"><label class="chk"><input type="checkbox" value="${k}">${n}</label><div class="abv"><input type="number" data-eab="${k}" min="${mn}" max="${mx}" step="${st}" value="${def}" aria-label="Valor evo de ${n}"><span>${u}</span></div></div>`).join('');
 $('#cats').innerHTML=CATS.map(([k,n])=>`<label class="chk"><input type="checkbox" value="${k}">${n}</label>`).join('');
 $('#preset').innerHTML+=PRESETS.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
 $('#editor').addEventListener('input',e=>{const el=e.target;
  if(Date.now()-lastPush>1200){push();lastPush=Date.now()}
+ if(el.closest('#evoab')){const E=card.evo;
+  if(el.type==='checkbox'){const n=$(`#evoab input[data-eab="${el.value}"]`);n.disabled=!el.checked;E.ab=[...document.querySelectorAll('#evoab input[type=checkbox]:checked')].map(x=>x.value);if(el.checked)E.abv[el.value]=+n.value||AB[el.value].def}
+  else{const v=parseFloat(el.value),a=AB[el.dataset.eab];if(!isFinite(v)||v<a.min||v>a.max)return;E.abv[a.id]=v}
+  mode='evo';render();return}
  if(el.closest('#abil')){
   if(el.type==='checkbox'){const n=$(`#abil input[data-ab="${el.value}"]`);n.disabled=!el.checked;card.ab=[...document.querySelectorAll('#abil input[type=checkbox]:checked')].map(x=>x.value);if(el.checked)card.abv[el.value]=+n.value||AB[el.value].def}
   else{const v=parseFloat(el.value),a=AB[el.dataset.ab];if(!isFinite(v)||v<a.min||v>a.max)return;card.abv[a.id]=v}
@@ -1023,7 +1083,7 @@ $('#b-fight').onclick=playFight;$('#vs-sel').onchange=renderVersus;$('#vs-a').on
 $('#b-deckclear').onclick=()=>{deck=Array(7).fill('');store.set('forja-mazo',deck);buildSlots()};
 $('#b-tour').onclick=()=>{$('#tourOut').innerHTML='<p class="muted">Jugando…</p>';setTimeout(tournament,30)};
 $('#b-rand').onclick=()=>{push();card=randomCard();mode='normal';scTouched=false;fillForm();render();toast('¡Carta sorpresa!')};
-$('#b-save').onclick=()=>{const i=coll.findIndex(c=>c.name===card.name&&card.name);if(i>=0)coll[i]=structuredClone(card);else coll.unshift(structuredClone(card));
+$('#b-save').onclick=()=>{saveVersion();renderHist();const i=coll.findIndex(c=>c.name===card.name&&card.name);if(i>=0)coll[i]=structuredClone(card);else coll.unshift(structuredClone(card));
  toast(store.set('forja-coleccion',coll)?'Guardada en tu colección':'No se pudo guardar (la imagen puede ser muy pesada)');renderColl();scOpts();buildSlots();renderVersus()};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('No se pudo copiar: probá de nuevo')}};
 const unesc=s=>s.replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
@@ -1047,7 +1107,7 @@ if(!THEMES.some(t=>t[0]===theme))theme='auto';if(theme!=='auto')applyTheme();
 coll=store.get('forja-coleccion',[]);if(!Array.isArray(coll))coll=[];notes=store.get('forja-notas',[]);if(!Array.isArray(notes))notes=[];
 const saved=store.get('forja-actual',null);
 if(saved&&typeof saved==='object')card=norm(saved);
-scOpts();fillForm();render();renderNotes();renderColl();
+scOpts();fillForm();render();renderNotes();renderColl();renderChal();
 }
 </script>
 </body>
