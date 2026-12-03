@@ -153,6 +153,26 @@ dialog#viewer::backdrop{background:rgba(8,12,40,.7)}
 @media(max-width:700px){.vbody{grid-template-columns:1fr}}
 .vtier{display:inline-block;color:#fff;font-family:'Lilita One',sans-serif;font-size:24px;padding:4px 14px;border-radius:12px;margin-bottom:10px}
 .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:12px}.vgrid small{display:block;color:var(--mute)}.vgrid ul{margin:0;padding-left:18px}
+.gwrap{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:28px;align-items:start;margin-top:14px}
+@media(max-width:820px){.gwrap{grid-template-columns:1fr}}
+.gplay{width:min(460px,100%)}
+.gcvw{width:100%;display:flex;justify-content:center}
+#gcv{display:block;border-radius:14px;touch-action:none;box-shadow:0 10px 24px rgba(10,20,60,.3);cursor:crosshair}
+.ghud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.gdbl{background:var(--elx);color:#fff;border-radius:99px;padding:2px 10px;font-size:14px}
+.gel{position:relative;height:22px;border-radius:99px;background:color-mix(in srgb,var(--elx) 18%,transparent);margin:10px 0;overflow:hidden}
+.gel i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b52bc0,var(--elx));transition:width .1s linear}
+.gel span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ghand{display:grid;grid-template-columns:repeat(4,1fr) .8fr;gap:6px}
+.gc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:84px;border-radius:12px;background:var(--blue);color:#fff;text-align:center;position:relative;line-height:1.15}
+.gc.t-hechizo{background:#7b3fc4}.gc.t-estructura{background:#8a6a2f}
+.gc b{font-size:12.5px;overflow-wrap:anywhere}.gc small{font-size:11px;opacity:.85}
+.gc .ge{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--elx);font-weight:800;font-size:13px}
+.gc.on{outline:3px solid var(--gold);outline-offset:2px;transform:translateY(-4px)}
+.gc.mine{box-shadow:inset 0 0 0 3px var(--gold)}
+.gc.poor{filter:grayscale(.7);opacity:.7}
+.gnext{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:12px;color:var(--mute);border:1.5px dashed var(--line);border-radius:12px;padding:4px}
+.gnext b{color:var(--ink);font-size:12px;overflow-wrap:anywhere}
 .hide{display:none!important}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 footer{font-size:13px;color:var(--mute)}
@@ -163,7 +183,7 @@ footer{font-size:13px;color:var(--mute)}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>Forja de Cartas</h1><button type="button" id="b-theme" class="themeb">Tema: automático</button></div>
   <p>Diseñá tu propia carta estilo Clash Royale, mirá cómo escala por nivel, ponela a pelear, armale un mazo y descubrí si está rota o es un adorno. Herramienta de fans, no oficial.</p>
   <nav class="scroll" aria-label="Secciones">
-    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#meta">Meta</a><a href="#armar">Armá tu mazo</a><a href="#desafios">Desafíos</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
+    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#versus">Cara a cara</a><a href="#mazo">Mazo, modos y arena</a><a href="#meta">Meta</a><a href="#armar">Armá tu mazo</a><a href="#partida">Jugar</a><a href="#desafios">Desafíos</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
   </nav>
 </div></header>
 
@@ -360,14 +380,33 @@ footer{font-size:13px;color:var(--mute)}
   <div class="two" style="margin-top:16px"><div class="panel fit" id="deckStats"></div><div class="panel" id="deckChecks"></div></div>
 </div></section>
 
-<section class="band" id="desafios"><div class="wrap">
+<section class="band" id="partida"><div class="wrap">
+  <h2>Partida 1v1 contra la compu</h2>
+  <p class="muted">Probá tu carta en una partida de verdad. Juegás con el mazo de “Armá tu mazo” (si está incompleto lo completamos nosotros).</p>
+  <div class="gwrap">
+    <div class="gplay">
+      <div class="ghud"><span>⏱ <b id="gTime">3:00</b></span><span class="gdbl hide" id="gDbl">¡Elixir doble!</span><span>Coronas <b id="gCr">0 – 0</b></span></div>
+      <div class="gcvw"><canvas id="gcv" aria-label="Arena de la partida: tocá una carta y después tu mitad de la arena para tirarla"></canvas></div>
+      <div class="gel" aria-hidden="true"><i id="gEl"></i><span id="gElN">5</span></div>
+      <div class="ghand" id="gHand"><p class="muted">Tocá “Empezar partida”.</p></div>
+    </div>
+    <div>
+      <div class="f"><label for="g-dif">Dificultad</label><select id="g-dif"><option value="facil">Fácil</option><option value="normal" selected>Normal</option><option value="dificil">Difícil</option></select></div>
+      <div class="btns" style="margin:12px 0"><button type="button" id="b-gstart">Empezar partida</button><button type="button" class="ghost" id="b-gquit" disabled>Rendirse</button></div>
+      <ul class="why"><li class="eq">Tocá una carta (o las teclas 1 a 4) y después tu mitad de la arena.</li><li class="eq">Los hechizos van en cualquier lado. Si tirás una torre, podés tirar tropas en ese lado del rival.</li><li class="eq">Tu carta tiene borde dorado. Si tiene evolución, sale evolucionada cada tantos ciclos.</li><li class="eq">3 minutos. El último es con elixir doble. Tirar la torre del rey gana al toque.</li></ul>
+      <div class="fit" id="gOut" style="margin-top:12px" aria-live="polite"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="desafios" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
   <h2>Desafíos de diseño</h2>
   <p class="muted">Se marcan solos cuando la carta de la forja los cumple. ¿Podés con todos?</p>
   <div id="chalSum" style="max-width:420px;margin:10px 0 14px"></div>
   <div class="fit chalgrid" id="chal"></div>
 </div></section>
 
-<section class="band" id="parche" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
+<section class="band" id="parche"><div class="wrap two">
   <div>
     <h2>Buffs y nerfeos sugeridos</h2>
     <p class="muted">Lo que habría que tocar para dejarla balanceada (índice ≈ 1,00). Tocá “Aplicar” y mirá el cambio; siempre podés deshacer.</p>
@@ -384,7 +423,7 @@ footer{font-size:13px;color:var(--mute)}
   </div>
 </div></section>
 
-<section class="band" id="coleccion"><div class="wrap">
+<section class="band" id="coleccion" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
   <h2>Tu colección</h2>
   <p class="muted">Se guarda en este navegador. Para pasarla a otro lado, copiá el código y pegalo allá.</p>
   <div class="collbar"><div><label for="c-q">Buscar</label><input id="c-q" type="search" placeholder="Nombre…"></div><div><label for="c-sort">Ordenar por</label><select id="c-sort"><option value="rec">Más recientes</option><option value="name">Nombre</option><option value="elx">Elixir</option><option value="rar">Calidad</option><option value="idx">Índice de balance</option></select></div></div>
@@ -1070,6 +1109,170 @@ function seasonSim(){
     <p class="muted" style="margin-top:8px">200 mazos de los 7 estilos, cada uno la prueba en cada lugar y se la queda si le conviene. Después se juegan 3000 partidas y se compara cada mazo con y sin tu carta.</p>`;
    if(use>=4&&use<20&&!chal.c13)winChal('c13')};step()})}
 
+// ---- Partida 1v1 contra la compu ----
+const LANES=[3.5,14.5],GDIFF={facil:['Fácil',.8,1.3],normal:['Normal',1,.75],dificil:['Difícil',1.12,.4]};
+let GM=null,gRaf=0,gStats=store.get('forja-partidas',{w:0,l:0,d:0});if(!gStats||typeof gStats!=='object')gStats={w:0,l:0,d:0};
+const ansCache=new Map(),ans=(a,b)=>{const k=a.name+'|'+b.name;if(!ansCache.has(k))ansCache.set(k,ansOf(a,b));return ansCache.get(k)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function playerDeck(){
+ const mine=Object.assign(eff(card,'normal'),{name:card.name||'Tu carta',mine:true});
+ let L=deck.map(keyCard).filter(Boolean).filter(c=>c.name!==mine.name);
+ const C=new Set(card.cats),best=ARCH.map(([n,,w,ex])=>[n,20+Object.entries(w).reduce((a,[k,v])=>a+(C.has(k)?v:0),0)+ex(card)]).sort((a,b)=>b[1]-a[1])[0][0];
+ for(const n of ARCHDECK[best])if(L.length<7&&n!==mine.name&&!L.some(c=>c.name===n))L.push(byName(n));
+ return[mine,...L.slice(0,7)]}
+function mkTowers(){const T=[];for(const tm of[0,1]){const y=tm?6.5:25.5;
+ for(const x of LANES)T.push({tm,tower:true,kind:'p',x,y,r:1.4,hp:3052,max:3052,d:109,hs:.8,cd:0,reach:7.5,bld:true,alive:true,tg:'ambos',v:0,name:'Torre'});
+ T.push({tm,tower:true,kind:'k',x:9,y:tm?3:29,r:1.9,hp:4824,max:4824,d:109,hs:1,cd:0,reach:7,bld:true,alive:true,active:false,tg:'ambos',v:0,name:'Torre del rey'})}return T}
+function gStart(){
+ cancelAnimationFrame(gRaf);
+ const pd=shuffle(playerDeck()),an=Object.keys(ARCHDECK)[Math.floor(Math.random()*7)],cd=shuffle(ARCHDECK[an].map(byName));
+ const dif=GDIFF[$('#g-dif').value]||GDIFF.normal;
+ GM={t:0,el:[5,5],cr:[0,0],E:mkTowers(),fx:[],hand:pd.slice(0,4),q:pd.slice(4),sel:-1,plays:0,dmg:{},over:false,
+  cpu:{hand:cd.slice(0,4),q:cd.slice(4),think:1.5,arch:an},dif,hover:null,last:performance.now(),T:180};
+ $('#gOut').innerHTML=`<p class="muted">La compu juega un mazo <b>${an}</b> en ${dif[0].toLowerCase()}.</p>`;
+ $('#b-gstart').textContent='Reiniciar';$('#b-gquit').disabled=false;gHand();gRaf=requestAnimationFrame(gLoop)}
+function canT(u,e){if(!e.alive||e.tm===u.tm||e.wake>0)return false;if(u.tg==='edificios')return e.bld;if(e.air)return u.tg==='ambos';return true}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function spawn(c,tm,x,y){
+ const M=GM;
+ if(c.type==='hechizo'){M.fx.push({k:'sp',x,y,r:c.rad,t:0,tm});
+  for(const e of M.E)if(e.alive&&e.tm!==tm&&dist(e,{x,y})<=c.rad+(e.r||.4)*.5){
+   if(c.dmg>0)hurt(e,e.tower?c.dmg*c.tw/100:c.dmg,c.name);
+   if(!e.tower){if(abVal(c,'ralen')){e.slowT=3;e.slowV=abVal(c,'ralen')/100}if(abVal(c,'aturde'))e.stunT=abVal(c,'aturde')}}
+  if(abVal(c,'cura'))for(const e of M.E)if(e.alive&&e.tm===tm&&!e.tower&&dist(e,{x,y})<=c.rad)e.hp=Math.min(e.max,e.hp+abVal(c,'cura')*3);
+  return}
+ const n=nunits(c);
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2,o=n>1?.55+n*.05:0;
+  const f={sh:abVal(c,'escudo'),sl:abVal(c,'ralen')/100,ch:abVal(c,'carga'),st:abVal(c,'aturde'),fu:abVal(c,'furia')/100,cu:abVal(c,'cura'),dd:abVal(c,'muerte'),sp:abVal(c,'spawn'),ju:abVal(c,'salto'),pu:abVal(c,'empuje')};
+  const bld=c.type==='estructura',air=c.type==='tropa'&&c.air;
+  M.E.push({tm,c,name:c.name,mine:!!c.mine,x:Math.max(.5,Math.min(17.5,x+Math.cos(a)*o)),y:Math.max(.5,Math.min(31.5,y+Math.sin(a)*o)),hp:c.hp,max:c.hp,sh:f.sh,d:c.dmg,hs:Math.max(.2,c.hs)/(1+f.fu),cd:.5,
+   reach:(+c.range||1)<=1.5?.6:+c.range,v:bld?0:(SPD[c.spd]||1)*.95,air,bld,tg:c.dmg>0?c.tg:'none',spl:c.spl,f,first:true,alive:true,wake:1,
+   r:bld?1:air?.45:Math.min(.85,.32+Math.sqrt(c.hp)/90),life:bld?Math.max(5,c.life):0,ht:0,stunT:0,slowT:0,spT:3,cuT:1})}}
+function hurt(e,a,src){if(!e.alive||a<=0)return;const M=GM;if(e.sh>0){const s=Math.min(e.sh,a);e.sh-=s;a-=s}
+ const real=Math.min(a,e.hp);e.hp-=a;e.ht=.15;if(src)M.dmg[src]=(M.dmg[src]||0)+real;
+ if(e.tower&&e.kind==='k')e.active=true;if(e.hp<=0)kill(e)}
+function kill(e){const M=GM;e.alive=false;
+ if(e.f&&e.f.dd)for(const o of M.E)if(o.alive&&o.tm!==e.tm&&dist(o,e)<=2+(o.r||0)*.5)hurt(o,o.tower?e.f.dd*.4:e.f.dd,e.name);
+ if(e.f&&e.f.dd)M.fx.push({k:'sp',x:e.x,y:e.y,r:2,t:0,tm:e.tm});
+ if(e.tower){const o=1-e.tm;if(e.kind==='k'){M.cr[o]=3;gEnd()}else{M.cr[o]++;M.E.find(t=>t.tower&&t.kind==='k'&&t.tm===e.tm).active=true}}}
+function laneTower(u){const ts=GM.E.filter(t=>t.tower&&t.alive&&t.tm!==u.tm);const side=u.x<9?0:1;
+ return ts.find(t=>t.kind==='p'&&(t.x<9?0:1)===side)||ts.find(t=>t.kind==='k')||ts[0]}
+function wp(u,tx,ty){if(u.air)return[tx,ty];
+ const s=y=>y>17?0:y<15?1:2,us=s(u.y),ts=s(ty);if(us===ts&&us!==2)return[tx,ty];
+ const bx=Math.abs(u.x-LANES[0])<Math.abs(u.x-LANES[1])?LANES[0]:LANES[1];
+ if(us===2)return[bx,ty>16?17.6:14.4];
+ if(Math.abs(u.x-bx)>.35)return[bx,us===0?17.4:14.6];
+ return[bx,us===0?14.4:17.6]}
+function gStep(dt){
+ const M=GM;M.t+=dt;const dbl=M.t>=120;
+ for(const i of[0,1])M.el[i]=Math.min(10,M.el[i]+dt/2.8*(dbl?2:1)*(i?M.dif[1]:1));
+ for(const u of M.E){if(!u.alive)continue;u.ht=Math.max(0,u.ht-dt);
+  if(u.wake>0){u.wake-=dt;continue}
+  if(u.tower&&u.kind==='k'&&!u.active)continue;
+  if(u.stunT>0){u.stunT-=dt;continue}
+  if(u.slowT>0)u.slowT-=dt;
+  if(u.bld&&!u.tower){u.hp-=u.max/u.life*dt;if(u.hp<=0){kill(u);continue}}
+  if(u.f){if(u.f.cu&&(u.cuT-=dt)<=0){u.cuT=1;for(const o of M.E)if(o.alive&&!o.tower&&o.tm===u.tm&&dist(o,u)<=3)o.hp=Math.min(o.max,o.hp+u.f.cu)}
+   if(u.f.sp&&(u.spT-=dt)<=0){u.spT=5;const mini={name:'Esbirrito',type:'tropa',hp:120,dmg:70,hs:1,range:1,spd:'rapida',tg:'tierra',cnt:Math.round(u.f.sp),ab:[],abv:{}};spawn(mini,u.tm,u.x,u.y+(u.tm?1.2:-1.2))}}
+  // objetivo
+  if(!u.tg_||!u.tg_.alive||(u.re=(u.re||0)-dt)<=0){u.re=.4;let best=null,bd=u.tower?u.reach+.01:u.tg==='edificios'?7:5.5;
+   if(u.tg!=='none')for(const e of M.E)if(canT(u,e)){const d=dist(u,e)-(e.r||0);if(d<bd){bd=d;best=e}}
+   u.tg_=best}
+  const tg=u.tg_;const sm=u.slowT>0?1-u.slowV:1;
+  if(tg&&dist(u,tg)-tg.r-u.r<=u.reach){u.cd-=dt*sm;if(u.cd<=0){u.cd=u.hs;gHit(u,tg)}}
+  else if(u.v>0){const dest=tg||laneTower(u);if(!dest)continue;const [wx,wy]=wp(u,dest.x,dest.y);const dx=wx-u.x,dy=wy-u.y,l=Math.hypot(dx,dy)||1;
+   let sp=u.v*sm;if(u.f&&u.f.ju&&u.first&&tg&&dist(u,tg)<u.f.ju+1.5)sp*=3.5;
+   u.x+=dx/l*sp*dt;u.y+=dy/l*sp*dt;u.cd=Math.min(u.cd,u.hs*.4)}}
+ // separación
+ const A=M.E.filter(e=>e.alive);
+ for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j];if(a.air!==b.air)continue;if(a.bld&&b.bld)continue;
+  const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r-d;if(m>0){const k=a.bld?0:b.bld?1:.5,px=dx/d*m,py=dy/d*m;a.x-=px*k;a.y-=py*k;b.x+=px*(1-k);b.y+=py*(1-k)}}
+ for(const e of A)if(!e.tower){e.x=Math.max(.4,Math.min(17.6,e.x));e.y=Math.max(.4,Math.min(31.6,e.y))}
+ M.E=M.E.filter(e=>e.alive||e.tower);
+ for(const f of M.fx)f.t+=dt;M.fx=M.fx.filter(f=>f.t<.5);
+ cpuThink(dt);
+ if(M.t>=M.T&&!M.over)gEnd()}
+function gHit(u,e){const M=GM;let dm=u.d;if(u.first&&u.f&&u.f.ch)dm*=u.f.ch;if(u.f)u.first=false;
+ const ts=u.spl?M.E.filter(o=>canT(u,o)&&dist(o,e)<=1.3+(o.r||0)*.5):[e];
+ for(const o of ts){hurt(o,dm,u.tower?null:u.name);if(!o.tower&&u.f){if(u.f.st){o.stunT=u.f.st;o.cd=o.hs}if(u.f.sl){o.slowT=2;o.slowV=u.f.sl}if(u.f.pu&&!o.bld){o.y+=(u.tm?1:-1)*u.f.pu}}}
+ if(u.reach>1.5)M.fx.push({k:'ln',x:u.x,y:u.y,x2:e.x,y2:e.y,t:.3,tm:u.tm})}
+function canPlace(tm,c,x,y){if(c.type==='hechizo')return true;const M=GM;
+ if(tm===0){if(y>=17)return true;const L=M.E.find(t=>t.tower&&t.kind==='p'&&t.tm===1&&t.x<9),Rr=M.E.find(t=>t.tower&&t.kind==='p'&&t.tm===1&&t.x>9);return y>=9&&((x<9&&!L.alive)||(x>=9&&!Rr.alive))}
+ return y<=15}
+function play(tm,i,x,y){const M=GM,S=tm?M.cpu:M;let c=S.hand[i];if(M.el[tm]<c.elixir)return false;if(!canPlace(tm,c,x,y))return false;
+ M.el[tm]-=c.elixir;let use=c;
+ if(c.mine){const cy=+card.evo.cyc||2;if(card.evo.on&&M.plays%(cy+1)===cy){use=Object.assign(eff(card,'evo'),{name:c.name,mine:true});M.fx.push({k:'tx',x,y,s:'¡Evolucionada!',t:0})}M.plays++}
+ spawn(use,tm,x,y);S.q.push(c);S.hand[i]=S.q.shift();if(!tm){M.sel=-1;gHand()}return true}
+function cpuThink(dt){const M=GM,C=M.cpu;if((C.think-=dt)>0)return;C.think=M.dif[2]*(.7+Math.random()*.6);
+ const el=M.el[1],en=M.E.filter(e=>e.alive&&!e.tower&&e.tm===0&&e.wake<=0);
+ const thr=en.filter(e=>e.y<19).sort((a,b)=>a.y-b.y);
+ const aff=C.hand.map((c,i)=>({c,i})).filter(o=>o.c.elixir<=el);
+ if(thr.length){const t=thr[0];let best=null,bs=.3;
+  for(const o of aff){let s;if(o.c.type==='hechizo'){const grp=en.filter(e=>dist(e,t)<=o.c.rad);const val=grp.reduce((a,e)=>a+(o.c.dmg>=e.hp?e.c.elixir/nunits(e.c):0),0);s=val>=o.c.elixir+.5?.9+val*.05:0}
+   else s=ans(o.c,t.c)-o.c.elixir*.03;if(s>bs){bs=s;best=o}}
+  if(best){const c=best.c;let x=t.x,y;if(c.type==='hechizo'){y=t.y}else if(c.type==='estructura'){x=9;y=Math.min(11,Math.max(8,t.y-3))}else{y=Math.max(1.5,Math.min(14.5,t.y-((+c.range||1)>2?c.range+.5:2.5)))}
+   play(1,best.i,Math.max(.8,Math.min(17.2,x)),y);return}}
+ if(el>=9.5||(el>=7&&Math.random()<.25)){const pick=aff.filter(o=>o.c.type!=='hechizo').sort((a,b)=>(catsOf(b.c).some(k=>k==='wincon'||k==='tanque')?1:0)-(catsOf(a.c).some(k=>k==='wincon'||k==='tanque')?1:0)||b.c.elixir-a.c.elixir)[0];
+  if(pick){const lane=LANES[Math.random()<.5?0:1],c=pick.c,y=c.type==='estructura'?10:catsOf(c).includes('tanque')?8:catsOf(c).includes('wincon')?13.5:11;play(1,pick.i,lane,y);return}
+  const sp=aff.find(o=>o.c.type==='hechizo'&&o.c.dmg>0);if(sp&&el>=9.8){const t=M.E.filter(e=>e.tower&&e.alive&&e.tm===0).sort((a,b)=>a.hp-b.hp)[0];if(t)play(1,sp.i,t.x,t.y)}}}
+function gEnd(){const M=GM;if(M.over)return;M.over=true;const [a,b]=M.cr;const r=a>b?'w':a<b?'l':'d';gStats[r]++;store.set('forja-partidas',gStats);
+ const mvp=Object.entries(M.dmg).sort((x,y)=>y[1]-x[1]).slice(0,3),mine=Math.round(M.dmg[card.name||'Tu carta']||0);
+ $('#gOut').innerHTML=`<div class="it top"><div class="hd"><b class="disp" style="font-size:26px">${r==='w'?'¡Ganaste!':r==='l'?'Perdiste':'Empate'}</b><span class="disp" style="font-size:22px">${a} – ${b}</span></div>
+  <p>Tu carta hizo <b>${fmt(mine)}</b> de daño y la jugaste ${M.plays} ${M.plays===1?'vez':'veces'}.</p>
+  <p class="muted">Más daño: ${mvp.map(([n,d])=>`${esc(n)} (${fmt(d)})`).join(', ')||'nadie'}.</p>
+  <p class="muted">Tu récord: ${gStats.w} ganadas, ${gStats.l} perdidas, ${gStats.d} empates.</p></div>`;
+ $('#b-gquit').disabled=true;
+ if(r==='w'&&$('#g-dif').value==='dificil'&&M.plays>0)winChal('c14')}
+function gLoop(now){const M=GM;if(!M)return;const dt=Math.min(.05,(now-M.last)/1000);M.last=now;
+ if(!M.over&&!document.hidden)gStep(dt);gDraw();gHud();if(!M.over)gRaf=requestAnimationFrame(gLoop)}
+function gSize(){const cv=$('#gcv'),w=Math.min(cv.parentElement.clientWidth,Math.floor(innerHeight*.72*18/32),460),T=w/18,dpr=devicePixelRatio||1;
+ cv.style.width=w+'px';cv.style.height=T*32+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(T*32*dpr);return{T,dpr}}
+function gDraw(){const cv=$('#gcv'),x=cv.getContext('2d'),{T,dpr}=gSize();x.setTransform(dpr,0,0,dpr,0,0);
+ const M=GM||{E:mkTowers(),fx:[],sel:-1,hand:[]};
+ for(let i=0;i<18;i++)for(let j=0;j<32;j++){x.fillStyle=(i+j)%2?'#6cbb57':'#77c461';x.fillRect(i*T,j*T,T+.5,T+.5)}
+ const sel=M.sel>=0?M.hand[M.sel]:null;
+ if(sel&&sel.type!=='hechizo'){x.fillStyle='rgba(214,56,58,.28)';for(let j=0;j<17;j++)for(let i=0;i<18;i++)if(!canPlace(0,sel,i+.5,j+.5))x.fillRect(i*T,j*T,T+.5,T+.5)}
+ x.fillStyle='#3d9ee0';x.fillRect(0,15*T,18*T,2*T);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,15.85*T,18*T,.3*T);
+ for(const b of LANES){x.fillStyle='#a8743f';x.fillRect((b-1)*T,14.7*T,2*T,2.6*T);x.fillStyle='#8a5c2f';for(let k=0;k<5;k++)x.fillRect((b-1)*T,(14.9+k*.5)*T,2*T,.08*T)}
+ const col=tm=>tm?'#e0463f':'#2f6fe0',hpb=(e,w)=>{if(e.hp>=e.max&&!e.tower)return;const p=Math.max(0,e.hp/e.max);x.fillStyle='rgba(0,0,0,.55)';x.fillRect((e.x-w/2)*T,(e.y-e.r-.45)*T,w*T,.22*T);x.fillStyle=e.tm?'#ff8a7a':'#7fd0ff';x.fillRect((e.x-w/2)*T,(e.y-e.r-.45)*T,w*p*T,.22*T)};
+ const rr=(px,py,w,h,r)=>{x.beginPath();x.roundRect(px,py,w,h,r)};
+ for(const e of M.E.filter(e=>e.tower)){const s=e.r*2*T;
+  if(!e.alive){x.fillStyle='#8b8f99';rr((e.x-e.r)*T,(e.y-e.r)*T,s,s,6);x.fill();x.fillStyle='#6d717a';x.fillRect((e.x-.5)*T,(e.y-.3)*T,T,.6*T);continue}
+  x.fillStyle=col(e.tm);rr((e.x-e.r)*T,(e.y-e.r)*T,s,s,8);x.fill();x.lineWidth=2;x.strokeStyle='rgba(0,0,0,.35)';x.stroke();
+  x.fillStyle='rgba(255,255,255,.85)';x.font=`700 ${Math.round(T*(e.kind==='k'?.9:.7))}px Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e.kind==='k'?'♔':'♜',e.x*T,e.y*T);
+  const p=e.hp/e.max;x.fillStyle='rgba(0,0,0,.55)';x.fillRect((e.x-e.r)*T,(e.y+e.r+.1)*T,s,.3*T);x.fillStyle=e.tm?'#ff8a7a':'#7fd0ff';x.fillRect((e.x-e.r)*T,(e.y+e.r+.1)*T,s*p,.3*T);
+  x.fillStyle='#fff';x.font=`800 ${Math.round(T*.42)}px Nunito,sans-serif`;x.fillText(Math.ceil(e.hp),e.x*T,(e.y+e.r+.75)*T)}
+ const us=M.E.filter(e=>!e.tower&&e.alive).sort((a,b)=>(a.air-b.air)||a.y-b.y);
+ for(const e of us){const ox=e.x*T,oy=(e.y-(e.air?.45:0))*T;x.globalAlpha=e.wake>0?.45:1;
+  if(e.air){x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.ellipse(e.x*T,(e.y+.2)*T,e.r*T,e.r*.5*T,0,0,7);x.fill()}
+  x.fillStyle=e.ht>0?'#fff':col(e.tm);x.strokeStyle=e.mine?'#f5b82e':'rgba(255,255,255,.9)';x.lineWidth=e.mine?3:2;
+  if(e.bld){rr(ox-e.r*T,oy-e.r*T,e.r*2*T,e.r*2*T,5)}else{x.beginPath();x.arc(ox,oy,e.r*T,0,7)}x.fill();x.stroke();
+  if(e.sh>0){x.strokeStyle='#cfe3ff';x.lineWidth=2;x.beginPath();x.arc(ox,oy,e.r*T+3,0,7);x.stroke()}
+  if(e.stunT>0||e.slowT>0){x.strokeStyle=e.stunT>0?'#ffe14d':'#9ad4ff';x.setLineDash([3,3]);x.beginPath();x.arc(ox,oy,e.r*T+5,0,7);x.stroke();x.setLineDash([])}
+  x.fillStyle=e.ht>0?col(e.tm):'#fff';x.font=`800 ${Math.round(Math.max(9,e.r*T*.95))}px Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText((e.name||'?')[0],ox,oy+1);
+  x.globalAlpha=1;hpb(Object.assign({},e,{y:e.y-(e.air?.45:0)}),Math.max(.9,e.r*2))}
+ for(const f of M.fx){if(f.k==='sp'){x.globalAlpha=1-f.t/.5;x.fillStyle=f.tm?'rgba(255,120,80,.5)':'rgba(120,180,255,.5)';x.beginPath();x.arc(f.x*T,f.y*T,f.r*T*(.6+f.t),0,7);x.fill();x.globalAlpha=1}
+  else if(f.k==='ln'&&f.t<.4){x.strokeStyle=f.tm?'#ffd0c0':'#fff6a8';x.lineWidth=2;x.beginPath();x.moveTo(f.x*T,f.y*T);x.lineTo(f.x2*T,f.y2*T);x.stroke()}
+  else if(f.k==='tx'){x.fillStyle='#f5b82e';x.font=`800 ${Math.round(T*.6)}px Nunito,sans-serif`;x.textAlign='center';x.fillText(f.s,f.x*T,(f.y-1-f.t*2)*T)}}
+ if(sel&&M.hover){const ok=canPlace(0,sel,M.hover.x,M.hover.y);x.strokeStyle=ok?'#fff':'#ff6b6b';x.lineWidth=2;x.setLineDash([5,4]);x.beginPath();x.arc(M.hover.x*T,M.hover.y*T,(sel.type==='hechizo'?sel.rad:.7)*T,0,7);x.stroke();x.setLineDash([])}
+ if(GM&&GM.over){x.fillStyle='rgba(8,12,40,.6)';x.fillRect(0,13*T,18*T,6*T);x.fillStyle='#fff';x.font=`400 ${Math.round(T*1.6)}px 'Lilita One',sans-serif`;x.textAlign='center';x.textBaseline='middle';
+  x.fillText(GM.cr[0]>GM.cr[1]?'¡Ganaste!':GM.cr[0]<GM.cr[1]?'Perdiste':'Empate',9*T,15.3*T);x.font=`800 ${Math.round(T*.8)}px Nunito,sans-serif`;x.fillText(`${GM.cr[0]} – ${GM.cr[1]} coronas`,9*T,17.2*T)}}
+function gHud(){const M=GM;if(!M)return;const left=Math.max(0,M.T-M.t),mm=Math.floor(left/60),ss=String(Math.floor(left%60)).padStart(2,'0');
+ $('#gTime').textContent=`${mm}:${ss}`;$('#gDbl').classList.toggle('hide',M.t<120||M.over);$('#gCr').textContent=`${M.cr[0]} – ${M.cr[1]}`;
+ const e=M.el[0];$('#gEl').style.width=e*10+'%';$('#gElN').textContent=Math.floor(e);
+ document.querySelectorAll('#gHand button').forEach((b,i)=>b.classList.toggle('poor',M.hand[i]&&M.hand[i].elixir>e))}
+function gHand(){const M=GM;$('#gHand').innerHTML=M.hand.map((c,i)=>`<button type="button" class="gc t-${c.type}${M.sel===i?' on':''}${c.mine?' mine':''}" data-g="${i}" aria-pressed="${M.sel===i}"><span class="ge">${c.elixir}</span><b>${esc(c.name)}</b><small>${TYPE[c.type]}${c.mine?' · tuya':''}</small></button>`).join('')+`<div class="gnext"><small>Sigue</small><b>${esc(M.q[0].name)}</b></div>`;
+ $('#gHand').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{M.sel=M.sel===+b.dataset.g?-1:+b.dataset.g;gHand()})}
+function gPos(ev){const r=$('#gcv').getBoundingClientRect(),T=r.width/18;return{x:(ev.clientX-r.left)/T,y:(ev.clientY-r.top)/T}}
+$('#gcv').addEventListener('pointermove',ev=>{if(GM)GM.hover=gPos(ev)});
+$('#gcv').addEventListener('pointerleave',()=>{if(GM)GM.hover=null});
+$('#gcv').addEventListener('pointerdown',ev=>{const M=GM;if(!M||M.over)return;if(M.sel<0){toast('Elegí una carta de abajo primero');return}
+ const p=gPos(ev),c=M.hand[M.sel];if(M.el[0]<c.elixir){toast(`Te falta elixir (${c.elixir})`);return}
+ if(!canPlace(0,c,p.x,p.y)){toast('Solo en tu mitad de la arena');return}play(0,M.sel,p.x,p.y)});
+document.addEventListener('keydown',ev=>{if(!GM||GM.over||ev.target.matches('input,textarea,select'))return;const k=+ev.key;if(k>=1&&k<=4){GM.sel=GM.sel===k-1?-1:k-1;gHand()}});
+$('#b-gstart').onclick=gStart;$('#b-gquit').onclick=()=>{if(GM&&!GM.over){GM.cr=[GM.cr[0],3];gEnd();gDraw()}};
+addEventListener('resize',()=>{if(!GM||GM.over)gDraw()});
+
 // ---- Historial de versiones ----
 let hist=store.get('forja-hist',{});if(!hist||typeof hist!=='object'||Array.isArray(hist))hist={};
 const strip=c=>{const {img,_wasBroken,...r}=c;return r};
@@ -1107,6 +1310,7 @@ const CHAL=[
  ['c10','Cazapuercos','Una tropa o estructura que le gane al Montapuercos y te deje +1 de elixir o más.',c=>{if(c.type==='hechizo')return false;const r=duel(c,11,byName('Montapuercos'),11);return r.res==='win'&&r.tr>=1}],
  ['c11','Diseñador responsable','Hacé una carta rotísima y nerfeala con “Aplicar” hasta dejarla balanceada.',()=>false],
  ['c13','Meta sano','Que en la simulación de temporada la use entre el 4 y el 20% de los mazos.',()=>false],
+ ['c14','A la cancha','Ganale a la compu en difícil jugando tu carta al menos una vez.',()=>false],
  ['c12','Primeros pasos','Una carta tutorial común, balanceada para su propósito.',c=>c.purpose==='tutorial'&&c.rarity==='comun'&&bal(c)]];
 function winChal(id){if(chal[id])return;chal[id]={n:card.name||'Sin nombre',t:Date.now()};store.set('forja-desafios',chal);const c=CHAL.find(x=>x[0]===id);toast(`¡Desafío logrado: ${c[1]}!`);renderChal()}
 let chalT=0;
@@ -1195,7 +1399,7 @@ if(!THEMES.some(t=>t[0]===theme))theme='auto';if(theme!=='auto')applyTheme();
 coll=store.get('forja-coleccion',[]);if(!Array.isArray(coll))coll=[];notes=store.get('forja-notas',[]);if(!Array.isArray(notes))notes=[];
 const saved=store.get('forja-actual',null);
 if(saved&&typeof saved==='object')card=norm(saved);
-scOpts();fillForm();render();renderNotes();renderColl();renderChal();
+scOpts();fillForm();render();renderNotes();renderColl();renderChal();gDraw();
 }
 </script>
 </body>
