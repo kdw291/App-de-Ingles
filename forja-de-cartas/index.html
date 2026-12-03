@@ -52,8 +52,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .abil{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px 10px}
 /* Stage */
-.stage{position:sticky;top:12px}
-@media(max-width:960px){.stage{position:static}}
+.stage{position:static}
 .show{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:560px){.show{grid-template-columns:minmax(0,1fr);justify-items:center}}
 .seg{display:inline-flex;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:14px;flex-wrap:wrap}
@@ -127,6 +126,13 @@ tr.cur td{background:color-mix(in srgb,var(--elx) 14%,transparent);font-weight:8
 .fit .it.top{border-color:var(--elx);box-shadow:0 0 0 2px color-mix(in srgb,var(--elx) 35%,transparent)}
 .fit .it.top .bar i{background:var(--elx)}
 .fit p{margin:0;font-size:14px;color:var(--mute)}
+.why{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.why li{padding:8px 10px 8px 34px;border-radius:10px;background:var(--field);border:1px solid var(--line);position:relative;font-size:15px}
+.why li::before{position:absolute;left:10px;top:7px;font-weight:900;font-size:16px}
+.why li.up::before{content:"▲";color:var(--win);font-size:12px;top:10px}.why li.down::before{content:"▼";color:var(--lose);font-size:12px;top:10px}.why li.eq::before{content:"•";color:var(--mute)}
+.pbar{position:relative;height:12px;border-radius:99px;margin:10px 0 4px;background:linear-gradient(90deg,#5b8dd8,#a845d8)}
+.pbar i{position:absolute;top:-5px;width:6px;height:22px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+.big.disp{font-size:26px}
 .hide{display:none!important}
 pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
 footer{font-size:13px;color:var(--mute)}
@@ -137,7 +143,7 @@ footer{font-size:13px;color:var(--mute)}
   <h1>Forja de Cartas</h1>
   <p>Diseñá tu propia carta estilo Clash Royale, mirá cómo escala por nivel, ponela a pelear contra cartas conocidas y descubrí si está rota o es un adorno. Herramienta de fans, no oficial.</p>
   <nav class="scroll" aria-label="Secciones">
-    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#mazo">Mazo y modos</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
+    <a href="#forja">Forja</a><a href="#niveles">Niveles</a><a href="#duelos">Duelos</a><a href="#combos-sec">Counters y combos</a><a href="#mazo">Mazo, modos y arena</a><a href="#parche">Balance y parche</a><a href="#coleccion">Colección</a>
   </nav>
 </div></header>
 
@@ -158,6 +164,7 @@ footer{font-size:13px;color:var(--mute)}
       <div class="f"><label for="f-elixir">Elixir</label><input id="f-elixir" data-k="elixir" type="number" min="1" max="10" step="1"></div>
       <div class="f"><label for="f-level">Nivel a mostrar</label><input id="f-level" data-k="level" type="number" min="1" max="15"></div>
     </div>
+    <div class="f"><label for="f-purpose">¿Qué busca hacer la carta?</label><select id="f-purpose" data-k="purpose"></select><p class="muted" id="purpNote" style="margin:4px 0 0"></p></div>
     <p class="muted" style="margin:-4px 0 12px">Cargá las stats como si la carta fuera <b>nivel 11</b> (nivel de torneo). La app calcula el resto de los niveles.</p>
     <div class="row">
       <div class="f t-unit"><label for="f-hp">Vida</label><input id="f-hp" data-k="hp" type="number" min="1"></div>
@@ -234,6 +241,7 @@ footer{font-size:13px;color:var(--mute)}
       <div style="width:100%"><ul class="stats" id="stats"></ul><p class="desc" id="desc"></p></div>
     </div>
     <div class="verdict" id="verdict"></div>
+    <div class="panel" style="margin-top:12px"><h3 style="margin-bottom:8px">¿Por qué?</h3><ul class="why" id="why"></ul></div>
     <div class="btns" style="margin-top:10px"><button type="button" class="ghost" id="b-share">Copiar resumen de la carta</button></div>
   </div>
 </div></section>
@@ -260,7 +268,34 @@ footer{font-size:13px;color:var(--mute)}
   <div class="chips" id="spellChips"></div>
 </div></section>
 
-<section class="band" id="mazo" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
+<section class="band" id="combos-sec" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
+  <div>
+    <h2>Counters</h2>
+    <p class="muted">Calculados con los duelos (mismo nivel de rivales que arriba).</p>
+    <h3 style="margin:14px 0 8px">Le hace counter a</h3><div class="chips" id="beats"></div>
+    <h3 style="margin:18px 0 8px">La counterean</h3><div class="chips" id="beaten"></div>
+  </div>
+  <div>
+    <h2>Combos sugeridos</h2>
+    <p class="muted">Tu carta junto a un compañero contra la amenaza que a ese compañero, solo, le gana.</p>
+    <div class="fit" id="combos"></div>
+  </div>
+</div>
+<div class="wrap" style="margin-top:28px">
+  <h2>Armá un escenario</h2>
+  <p class="muted">Elegí un compañero para tu carta y uno o dos rivales, y mirá cómo termina la pelea.</p>
+  <div id="scBox">
+    <div class="row" style="margin:10px 0">
+      <div><label for="sc-p">Tu compañero (va adelante)</label><select id="sc-p"></select></div>
+      <div><label for="sc-r">Rival</label><select id="sc-r"></select></div>
+      <div><label for="sc-r2">Segundo rival</label><select id="sc-r2"></select></div>
+    </div>
+    <div class="panel" id="scOut"></div>
+  </div>
+  <p class="muted hide" id="scSpell">Los escenarios son para tropas y estructuras. Para un hechizo, mirá los combos de arriba.</p>
+</div></section>
+
+<section class="band" id="mazo"><div class="wrap two">
   <div>
     <h2>¿En qué mazo va?</h2>
     <p class="muted">Según sus categorías y stats. Cambiá las categorías en la forja para ver cómo cambia.</p>
@@ -271,9 +306,13 @@ footer{font-size:13px;color:var(--mute)}
     <p class="muted">Qué tan bien rendiría en cada modo de juego, de 0 a 100.</p>
     <div class="fit" id="modes"></div>
   </div>
+</div>
+<div class="wrap two" style="margin-top:28px">
+  <div><h2>¿En qué arena se desbloquea?</h2><p class="muted">Una sugerencia según calidad, complejidad y temática.</p><div class="fit" id="arena"></div></div>
+  <div><h2>¿Casual o competitiva?</h2><p class="muted">Qué tipo de jugador la va a disfrutar más.</p><div class="fit" id="player"></div></div>
 </div></section>
 
-<section class="band" id="parche"><div class="wrap two">
+<section class="band" id="parche" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap two">
   <div>
     <h2>Buffs y nerfeos sugeridos</h2>
     <p class="muted">Lo que habría que tocar para dejarla balanceada (índice ≈ 1,00). Tocá “Aplicar” y mirá el cambio; siempre podés deshacer.</p>
@@ -312,72 +351,102 @@ const TYPE={tropa:'Tropa',hechizo:'Hechizo',estructura:'Estructura'};
 const SPD={lenta:.75,media:1,rapida:1.5,muyrapida:2};
 const SPDN={lenta:'Lenta',media:'Media',rapida:'Rápida',muyrapida:'Muy rápida'};
 const TGN={tierra:'Tierra',ambos:'Aire y tierra',edificios:'Edificios'};
+// Propósito: nombre, índice ideal, explicación
+const PURP={atacar:['Pelear y hacer daño',1,'Carta estándar: se mide por su vida y su daño.'],
+ curador:['Soporte curativo (cura en vez de pegar)',1,'No necesita pegar: su curación cuenta como su aporte y se la prueba al lado de un tanque.'],
+ tanque:['Tanque puro (aguantar golpes)',1,'Lo que importa es aguantar: la vida pesa mucho más que el daño.'],
+ spam:['Spam (barata, para tirarla seguido)',1,'Tiene que ser barata y molesta: hasta 3 de elixir suma, más caro resta.'],
+ doble:['Doble línea (presionar los dos lados)',1,'Suma tener varias unidades o ser rápida para castigar los dos carriles.'],
+ control:['Control (frenar al rival)',1,'Ralentizar, aturdir y empujar valen el doble.'],
+ generador:['Generar tropas',1,'Su gracia es crear tropas: esa habilidad vale el doble.'],
+ mecanica:['Nueva mecánica (algo nunca visto)',1.05,'Las habilidades pesan 50% más y se tolera que quede apenas más fuerte.'],
+ tutorial:['Carta tutorial (para aprender)',.85,'Se busca simple y un poco floja: el índice ideal es 0,85.']};
 // id, nombre, unidad, valor por defecto, mín, máx, paso, peso base
 const ABIL=[['carga','Carga (primer golpe)','x daño',2,1.2,4,.1,.12],['aturde','Aturde','s',.5,.1,3,.1,.10],['ralen','Ralentiza','%',15,5,60,5,.08],
- ['escudo','Escudo','de vida',300,50,3000,50,.10],['furia','Furia (pega más rápido)','%',25,5,80,5,.10],['cura','Curación','vida/s',50,10,500,10,.08],
+ ['escudo','Escudo','de vida',300,50,3000,50,.10],['furia','Furia (pega más rápido)','%',25,5,80,5,.10],['cura','Curación (a sí misma y aliados)','vida/s',50,10,500,10,.08],
  ['muerte','Daño al morir','de daño',200,50,3000,50,.06],['spawn','Genera tropas','tropas',2,1,10,1,.12],['salto','Salto o embestida','casillas',3,1,8,.5,.08],
  ['invis','Invisibilidad','s',1.5,.5,5,.5,.12],['empuje','Empuja hacia atrás','casillas',1.5,.5,5,.5,.06]];
 const AB=Object.fromEntries(ABIL.map(a=>[a[0],{id:a[0],n:a[1],u:a[2],def:a[3],min:a[4],max:a[5],st:a[6],w:a[7]}]));
 const abVal=(c,k)=>(c.ab||[]).includes(k)?(+((c.abv||{})[k])||AB[k].def):0;
-const abW=c=>(c.ab||[]).reduce((s,k)=>AB[k]?s+AB[k].w*Math.pow(Math.min(3,Math.max(.25,abVal(c,k)/AB[k].def)),.7):s,0);
-const abTxt=c=>(c.ab||[]).filter(k=>AB[k]).map(k=>`${AB[k].n}: ${fmt(abVal(c,k),abVal(c,k)%1?1:0)} ${AB[k].u}`);
-const CATS=[['tanque','Tanque'],['minitanque','Mini tanque'],['wincon','Ataca torres'],['soporte','Soporte'],['enjambre','Enjambre'],['antiaereo','Antiaérea'],['area','Daño en área'],['dps','Mata-tanques'],['defensa','Defensiva'],['ciclo','Ciclo (barata)'],['hgrande','Hechizo grande'],['hchico','Hechizo chico'],['asedio','Asedio']];
+const abMul=(c,k)=>{const p=c.purpose;return(p==='control'&&['ralen','aturde','empuje'].includes(k))||(p==='generador'&&k==='spawn')?2:p==='mecanica'?1.5:1};
+const abW=c=>(c.ab||[]).reduce((s,k)=>AB[k]&&!(k==='cura'&&c.purpose==='curador')?s+AB[k].w*abMul(c,k)*Math.pow(Math.min(3,Math.max(.25,abVal(c,k)/AB[k].def)),.7):s,0);
+const abTxt=c=>(c.ab||[]).filter(k=>AB[k]).map(k=>`${AB[k].n.replace(/ \(.*\)/,'')}: ${fmt(abVal(c,k),abVal(c,k)%1?1:0)} ${AB[k].u}`);
+const CATS=[['tanque','Tanque'],['minitanque','Mini tanque'],['wincon','Ataca torres'],['soporte','Soporte'],['apoyo','Curación / apoyo'],['enjambre','Enjambre'],['antiaereo','Antiaérea'],['area','Daño en área'],['dps','Mata-tanques'],['defensa','Defensiva'],['ciclo','Ciclo (barata)'],['hgrande','Hechizo grande'],['hchico','Hechizo chico'],['asedio','Asedio']];
 const CATN=Object.fromEntries(CATS);
-const ROLEREF={tanque:'Gigante',minitanque:'Caballero',wincon:'Montapuercos',soporte:'Mosquetera',enjambre:'Ejército de esqueletos',antiaereo:'Esbirros',area:'Valquiria',dps:'Mini P.E.K.K.A',defensa:'Cañón',ciclo:'Descarga',hgrande:'Bola de fuego',hchico:'Tronco',asedio:'una estructura de largo alcance'};
+const ROLEREF={tanque:'Gigante',minitanque:'Caballero',wincon:'Montapuercos',soporte:'Mosquetera',apoyo:'Sanadora guerrera',enjambre:'Ejército de esqueletos',antiaereo:'Esbirros',area:'Valquiria',dps:'Mini P.E.K.K.A',defensa:'Cañón',ciclo:'Descarga',hgrande:'Bola de fuego',hchico:'Tronco',asedio:'una estructura de largo alcance'};
 // Cartas de referencia (aprox. nivel 11)
-const R=(n,t,e,o)=>Object.assign({name:n,type:t,elixir:e,hp:0,dmg:0,hs:1,spd:'media',range:1,tg:'tierra',air:false,cnt:1,spl:false,rad:2.5,tw:30,life:30,ab:[],abv:{}},o);
+const R=(n,t,e,o)=>Object.assign({name:n,type:t,elixir:e,hp:0,dmg:0,hs:1,spd:'media',range:1,tg:'tierra',air:false,cnt:1,spl:false,rad:2.5,tw:30,life:30,ab:[],abv:{},purpose:'atacar'},o);
 const REF=[
+R('Duendes','tropa',2,{hp:202,dmg:120,hs:1.1,spd:'muyrapida',cnt:3}),
+R('Bombardero','tropa',2,{hp:304,dmg:225,hs:1.9,range:4.5,spl:true}),
 R('Caballero','tropa',3,{hp:1766,dmg:202,hs:1.2}),
 R('Arqueras','tropa',3,{hp:304,dmg:107,hs:.9,range:5,tg:'ambos',cnt:2}),
 R('Esbirros','tropa',3,{hp:230,dmg:102,hs:1,spd:'rapida',range:2,tg:'ambos',air:true,cnt:3}),
 R('Ejército de esqueletos','tropa',3,{hp:81,dmg:81,hs:1,spd:'rapida',cnt:15}),
+R('Bandida','tropa',3,{hp:906,dmg:193,hs:1,spd:'rapida',ab:['carga'],abv:{carga:2}}),
 R('Mosquetera','tropa',4,{hp:720,dmg:217,hs:1,range:6,tg:'ambos'}),
 R('Valquiria','tropa',4,{hp:1907,dmg:267,hs:1.5,spl:true}),
 R('Mini P.E.K.K.A','tropa',4,{hp:1361,dmg:720,hs:1.6,spd:'rapida'}),
+R('Leñador','tropa',4,{hp:1060,dmg:200,hs:.8,spd:'muyrapida'}),
 R('Montapuercos','tropa',4,{hp:1697,dmg:318,hs:1.6,spd:'muyrapida',tg:'edificios'}),
 R('Bebé dragón','tropa',4,{hp:1152,dmg:161,hs:1.5,spd:'rapida',range:3.5,tg:'ambos',air:true,spl:true}),
-R('Electromago','tropa',4,{hp:713,dmg:192,hs:1.8,spd:'rapida',range:5,tg:'ambos'}),
+R('Dragón infernal','tropa',4,{hp:1070,dmg:120,hs:.4,spd:'rapida',range:3.5,tg:'ambos',air:true}),
+R('Electromago','tropa',4,{hp:713,dmg:192,hs:1.8,spd:'rapida',range:5,tg:'ambos',ab:['aturde'],abv:{aturde:.5}}),
+R('Sanadora guerrera','tropa',4,{hp:1355,dmg:102,hs:1.5,ab:['cura'],abv:{cura:48}}),
 R('Mago','tropa',5,{hp:755,dmg:281,hs:1.4,range:5.5,tg:'ambos',spl:true}),
-R('Príncipe','tropa',5,{hp:1920,dmg:392,hs:1.4,range:1.6}),
+R('Bruja','tropa',5,{hp:696,dmg:111,hs:1.1,range:5.5,tg:'ambos',spl:true,ab:['spawn'],abv:{spawn:3}}),
+R('Príncipe','tropa',5,{hp:1920,dmg:392,hs:1.4,range:1.6,ab:['carga'],abv:{carga:2}}),
 R('Gigante','tropa',5,{hp:4091,dmg:254,hs:1.5,spd:'lenta',tg:'edificios'}),
 R('Globo bombástico','tropa',5,{hp:1679,dmg:640,hs:2,tg:'edificios',air:true}),
 R('P.E.K.K.A','tropa',7,{hp:3760,dmg:816,hs:1.8,spd:'lenta'}),
 R('Megacaballero','tropa',7,{hp:3993,dmg:268,hs:1.7,spl:true}),
+R('Gólem','tropa',8,{hp:4256,dmg:259,hs:2.5,spd:'lenta',tg:'edificios',ab:['muerte'],abv:{muerte:259}}),
 R('Cañón','estructura',3,{hp:824,dmg:212,hs:.9,range:5.5,life:30}),
+R('Tesla','estructura',4,{hp:1152,dmg:230,hs:1.1,range:5.5,tg:'ambos',life:30}),
 R('Torre infernal','estructura',5,{hp:1749,dmg:120,hs:.4,range:6,tg:'ambos',life:30}),
-R('Descarga','hechizo',2,{dmg:192,rad:2.5,tw:30}),
-R('Tronco','hechizo',2,{dmg:290,rad:3,tw:20}),
+R('Bola de nieve','hechizo',2,{dmg:198,rad:2.5,tw:30,ab:['ralen','empuje'],abv:{ralen:35,empuje:1.5}}),
+R('Descarga','hechizo',2,{dmg:192,rad:2.5,tw:30,ab:['aturde'],abv:{aturde:.5}}),
+R('Tronco','hechizo',2,{dmg:290,rad:3,tw:20,ab:['empuje'],abv:{empuje:1}}),
 R('Flechas','hechizo',3,{dmg:366,rad:4,tw:25}),
-R('Bola de fuego','hechizo',4,{dmg:689,rad:2.5,tw:30}),
-R('Veneno','hechizo',4,{dmg:728,rad:3.5,tw:25}),
+R('Bola de fuego','hechizo',4,{dmg:689,rad:2.5,tw:30,ab:['empuje'],abv:{empuje:1}}),
+R('Veneno','hechizo',4,{dmg:728,rad:3.5,tw:25,ab:['ralen'],abv:{ralen:15}}),
+R('Rayo','hechizo',6,{dmg:1159,rad:3.5,tw:30,ab:['aturde'],abv:{aturde:.5}}),
 R('Cohete','hechizo',6,{dmg:1484,rad:2,tw:25})];
 const UNITS=REF.filter(c=>c.type!=='hechizo'),SPELLS=REF.filter(c=>c.type==='hechizo');
+const byName=n=>REF.find(c=>c.name===n);
 
-const base=()=>({name:'',type:'tropa',rarity:'comun',elixir:3,level:11,hp:1000,dmg:150,hs:1.2,spd:'media',range:1,tg:'tierra',air:false,cnt:1,spl:false,rad:2.5,tw:30,life:30,desc:'',img:'',ab:[],abv:{},cats:[],catsAuto:true,
+const base=()=>({name:'',type:'tropa',rarity:'comun',purpose:'atacar',elixir:3,level:11,hp:1000,dmg:150,hs:1.2,spd:'media',range:1,tg:'tierra',air:false,cnt:1,spl:false,rad:2.5,tw:30,life:30,desc:'',img:'',ab:[],abv:{},cats:[],catsAuto:true,
  evo:{on:false,cyc:2,hp:10,dmg:10,w:.12,txt:''},hero:{on:false,name:'',cost:2,hp:10,dmg:10,w:.16,txt:''}});
 function norm(o){const b=base();if(!o||typeof o!=='object')return b;const c=Object.assign(b,structuredClone(o));
  c.evo=Object.assign(base().evo,o.evo);c.hero=Object.assign(base().hero,o.hero);
- if(!RAR[c.rarity])c.rarity='comun';if(!TYPE[c.type])c.type='tropa';if(!SPD[c.spd])c.spd='media';if(!TGN[c.tg])c.tg='tierra';
+ if(!RAR[c.rarity])c.rarity='comun';if(!TYPE[c.type])c.type='tropa';if(!SPD[c.spd])c.spd='media';if(!TGN[c.tg])c.tg='tierra';if(!PURP[c.purpose])c.purpose='atacar';
+ for(const k of['elixir','level','hp','dmg','hs','range','cnt','rad','tw','life']){c[k]=+c[k];if(!isFinite(c[k]))c[k]=b[k]}
+ c.elixir=Math.max(1,Math.min(10,c.elixir));c.hs=Math.max(.1,c.hs);c.cnt=Math.max(1,Math.min(20,c.cnt|0));
  c.ab=Array.isArray(c.ab)?c.ab.filter(k=>AB[k]):[];c.abv=c.abv&&typeof c.abv==='object'?c.abv:{};
  c.cats=Array.isArray(c.cats)?c.cats.filter(k=>CATN[k]):[];if(typeof c.catsAuto!=='boolean')c.catsAuto=true;return c}
 const PRESETS=[
  norm({name:'Herrera de Runas',rarity:'epica',elixir:4,hp:1450,dmg:240,hs:1.3,desc:'Golpea con un martillo rúnico. Cada tercer golpe estampa una runa que aturde al objetivo.',ab:['aturde'],abv:{aturde:.5},
   evo:{on:true,cyc:2,hp:10,dmg:0,w:.12,txt:'Sus runas quedan en el suelo 3 s y ralentizan a quien las pise.'},hero:{on:true,name:'Yunque caído',cost:2,hp:15,dmg:10,w:.16,txt:'Lanza su yunque a 4 casillas: daño en área y aturde 1 s.'}}),
+ norm({name:'Tessa',rarity:'epica',purpose:'curador',elixir:3,hp:800,dmg:0,hs:2,range:4,tg:'ambos',desc:'La única carta que no hace daño: cura a sus aliadas a una distancia prudente. Bella y delicada como una rosa, pero puede hacer milagros.',ab:['cura'],abv:{cura:90}}),
  norm({name:'Lluvia de Brasas',type:'hechizo',rarity:'especial',elixir:3,dmg:420,rad:3,tw:30,desc:'Cae una lluvia de brasas en un área mediana. Deja el suelo ardiendo un instante.',ab:['ralen'],abv:{ralen:10}}),
  norm({name:'Torre Espejo',type:'estructura',rarity:'legendaria',elixir:4,hp:1300,dmg:160,hs:1,range:6,tg:'ambos',life:35,desc:'Refleja el 30% del daño de proyectiles hacia quien la atacó.'}),
- norm({name:'Ratas del Muelle',rarity:'comun',elixir:2,hp:190,dmg:90,hs:1,spd:'muyrapida',cnt:4,desc:'Cuatro ratas veloces que muerden todo lo que encuentran. Baratas y molestas.'}),
- norm({name:'Coloso de Obsidiana',rarity:'campeon',elixir:7,hp:4600,dmg:520,hs:1.7,spd:'lenta',spl:true,desc:'Lento pero imparable. Su piel de obsidiana resiste todo.',ab:['escudo','empuje'],abv:{escudo:600,empuje:1.5},
+ norm({name:'Ratas del Muelle',rarity:'comun',purpose:'spam',elixir:2,hp:190,dmg:90,hs:1,spd:'muyrapida',cnt:4,desc:'Cuatro ratas veloces que muerden todo lo que encuentran. Baratas y molestas.'}),
+ norm({name:'Coloso de Obsidiana',rarity:'campeon',purpose:'tanque',elixir:7,hp:4600,dmg:520,hs:1.7,spd:'lenta',spl:true,desc:'Lento pero imparable. Su piel de obsidiana resiste todo.',ab:['escudo','empuje'],abv:{escudo:600,empuje:1.5},
   hero:{on:true,name:'Erupción',cost:3,hp:0,dmg:25,w:.26,txt:'Golpea el suelo: daño grande en área y empuja a todos hacia atrás.'}}),
- norm({name:'Jinete de Tormenta',rarity:'legendaria',elixir:5,hp:1500,dmg:330,hs:1.5,spd:'muyrapida',tg:'edificios',air:false,desc:'Cabalga sobre un rayo directo a la torre. Al llegar, la primera embestida electrocuta.',ab:['carga','aturde'],abv:{carga:2,aturde:.5}})];
+ norm({name:'Jinete de Tormenta',rarity:'legendaria',elixir:5,hp:1500,dmg:330,hs:1.5,spd:'muyrapida',tg:'edificios',desc:'Cabalga sobre un rayo directo a la torre. Al llegar, la primera embestida electrocuta.',ab:['carga','aturde'],abv:{carga:2,aturde:.5}}),
+ norm({name:'Gemelos del Puente',rarity:'especial',purpose:'doble',elixir:4,hp:620,dmg:150,hs:1.1,spd:'rapida',cnt:2,desc:'Dos hermanos que se separan al tirarlos: uno por cada lado del puente.'}),
+ norm({name:'Recluta Novato',rarity:'comun',purpose:'tutorial',elixir:2,hp:760,dmg:130,hs:1.1,desc:'Un soldadito con escudo de madera. La primera carta que conocés.'})];
 
-let card=structuredClone(PRESETS[0]),mode='normal',undo=[],notes=[],coll=[],ridx=0;
+let scTouched=false,card=structuredClone(PRESETS[0]),mode='normal',undo=[],notes=[],coll=[],ridx=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=0)=>Number(n).toLocaleString('es-AR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sgn=(n,d=1)=>(n>0?'+':'')+fmt(n,d);
 const sc=l=>Math.pow(1.1,l-11);
 const S=(v,l)=>Math.round(v*sc(l));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
+const nunits=c=>c.type==='tropa'?Math.max(1,c.cnt|0):1;
 
 function eff(c,m){const o=structuredClone(c);o.w=0;
  if(m==='evo'&&c.evo.on){o.hp=c.hp*(1+c.evo.hp/100);o.dmg=c.dmg*(1+c.evo.dmg/100);o.w=+c.evo.w}
@@ -385,96 +454,205 @@ function eff(c,m){const o=structuredClone(c);o.w=0;
  return o}
 const canHit=(a,b)=>a.type!=='hechizo'&&a.dmg>0&&(a.tg==='edificios'?b.type==='estructura':(b.air?a.tg==='ambos':true));
 
-// Duelo 1 vs 1 simulado (con habilidades)
+// Simulación por equipos: cada lado es una lista de {c: carta, l: nivel}. El primero de cada lado va adelante.
+function sim(SA,SB){
+ const mk=(g,si)=>{const c=g.c,l=g.l,f={sh:abVal(c,'escudo')*sc(l),sl:abVal(c,'ralen')/100,ch:abVal(c,'carga'),st:abVal(c,'aturde'),fu:abVal(c,'furia')/100,cu:abVal(c,'cura')*sc(l),dd:abVal(c,'muerte')*sc(l)};
+  const hp=c.hp*sc(l)+f.sh,hs=Math.max(.1,+c.hs)/(1+f.fu);
+  return Array.from({length:nunits(c)},()=>({c,hp,max:hp,d:c.dmg*sc(l),hs,r:+c.range||1,v:c.type==='estructura'?0:SPD[c.spd]||1,f,tm:hs*.5,first:true,g:si}))};
+ const A=SA.flatMap((g,i)=>mk(g,i)),B=SB.flatMap((g,i)=>mk(g,i));
+ const side={A:{u:A,slow:0},B:{u:B,slow:0}};
+ const tot=u=>u.reduce((s,x)=>s+x.max,0),TA=tot(A),TB=tot(B);
+ let d=Math.max(...A.concat(B).map(u=>u.r))+2,t=0;const dt=.05;
+ if(A.concat(B).every(u=>u.v===0))d=Math.max(...A.concat(B).map(u=>u.r));
+ const tgt=(u,Y)=>Y.find(x=>x.hp>0&&canHit(u.c,x.c));
+ const hit=(u,X,Y)=>{const dm=u.d*(u.first&&u.f.ch?u.f.ch:1);u.first=false;
+  const ts=u.c.spl?Y.u.filter(x=>x.hp>0&&canHit(u.c,x.c)):[tgt(u,Y.u)].filter(Boolean);
+  for(const x of ts){const before=x.hp;x.hp-=dm;if(u.f.st)x.tm=Math.max(x.tm,u.f.st+.2);if(u.f.sl)Y.slow=u.f.sl;
+   if(before>0&&x.hp<=0&&x.f.dd>0){const k=X.u.find(z=>z.hp>0);if(k)k.hp-=x.f.dd}}};
+ const alive=u=>u.some(x=>x.hp>0);
+ while(t<60&&alive(A)&&alive(B)){
+  if(!A.some(u=>u.hp>0&&tgt(u,B))&&!B.some(u=>u.hp>0&&tgt(u,A)))break;
+  let mv=0;
+  for(const [X,Y] of [[side.A,side.B],[side.B,side.A]]){const m=X.u.filter(u=>u.hp>0&&u.v>0&&tgt(u,Y.u)&&d>u.r+.3);if(m.length)mv+=Math.min(...m.map(u=>u.v))*(1-X.slow)}
+  d=Math.max(0,d-mv*dt);
+  for(const [X,Y] of [[side.A,side.B],[side.B,side.A]]){
+   for(const u of X.u)if(u.hp>0&&u.f.cu)for(const a of X.u)if(a.hp>0)a.hp=Math.min(a.max,a.hp+u.f.cu*dt);
+   for(const u of X.u)if(u.hp>0&&u.d>0&&d<=u.r+.3&&tgt(u,Y.u)&&(u.tm-=dt)<=0){u.tm+=u.hs*(1+X.slow);hit(u,X,Y)}}
+  t+=dt}
+ const rem=(u,T)=>Math.max(0,u.reduce((s,x)=>s+Math.max(0,x.hp),0)/T);
+ const per=(S,u)=>S.map((g,i)=>{const us=u.filter(x=>x.g===i);return{c:g.c,r:Math.max(0,us.reduce((s,x)=>s+Math.max(0,x.hp),0)/us.reduce((s,x)=>s+x.max,0))}});
+ return{t,ra:rem(A,TA),rb:rem(B,TB),pa:per(SA,A),pb:per(SB,B)}}
+// Duelo 1 vs 1
 function duel(A,la,B,lb){
  const ah=canHit(A,B),bh=canHit(B,A);
  if(!ah&&!bh)return{res:'nada'};
- const mk=(c,l)=>{const n=c.type==='tropa'?Math.max(1,c.cnt|0):1,f={sh:abVal(c,'escudo')*sc(l),sl:abVal(c,'ralen')/100,ch:abVal(c,'carga'),st:abVal(c,'aturde'),fu:abVal(c,'furia')/100,cu:abVal(c,'cura')*sc(l),dd:abVal(c,'muerte')*sc(l)};
-  const hp=c.hp*sc(l)+f.sh,hs=Math.max(.1,+c.hs)/(1+f.fu);
-  return{u:Array(n).fill(hp),max:hp,tot:hp*n,d:c.dmg*sc(l),hs,r:+c.range||1,v:c.type==='estructura'?0:SPD[c.spd]||1,spl:c.spl,f,first:Array(n).fill(true),tm:Array(n).fill(hs*.5),slow:0}};
- const a=mk(A,la),b=mk(B,lb);
- let d=Math.max(a.r,b.r)+2,t=0;const dt=.05;
- if(a.v===0&&b.v===0)d=Math.max(a.r,b.r);
- const first=y=>y.u.findIndex(h=>h>0);
- const hit=(x,y,i)=>{const dm=x.d*(x.first[i]&&x.f.ch?x.f.ch:1);x.first[i]=false;
-  const tg=x.spl?y.u.map((h,j)=>h>0?j:-1).filter(j=>j>=0):[first(y)].filter(j=>j>=0);
-  for(const j of tg){const before=y.u[j];y.u[j]-=dm;
-   if(x.f.st)y.tm[j]=Math.max(y.tm[j],x.f.st+.2);
-   if(x.f.sl)y.slow=x.f.sl;
-   if(before>0&&y.u[j]<=0&&y.f.dd>0){const k=first(x);if(k>=0)x.u[k]-=y.f.dd}}};
- const alive=x=>x.u.some(h=>h>0);
- while(t<60&&alive(a)&&alive(b)){
-  const ai=d<=a.r+.3,bi=d<=b.r+.3;
-  d=Math.max(0,d-((ah&&!ai?a.v*(1-a.slow):0)+(bh&&!bi?b.v*(1-b.slow):0))*dt);
-  for(const [x,y,can,inr] of [[a,b,ah,ai],[b,a,bh,bi]]){
-   if(x.f.cu)x.u.forEach((h,i)=>{if(h>0)x.u[i]=Math.min(x.max,h+x.f.cu*dt)});
-   if(can&&inr)x.u.forEach((h,i)=>{if(h>0&&(x.tm[i]-=dt)<=0){x.tm[i]+=x.hs*(1+x.slow);hit(x,y,i)}})}
-  t+=dt}
- const rem=x=>Math.max(0,x.u.reduce((s,h)=>s+Math.max(0,h),0)/x.tot);
- const ra=rem(a),rb=rem(b);
- let res=ra>0&&rb===0?'win':rb>0&&ra===0?'lose':'tie';
- if(!ah&&A.tg==='edificios')return{res:'ign',t,ra,rb,tr:0,ign:true};
+ const s=sim([{c:A,l:la}],[{c:B,l:lb}]),{t,ra,rb}=s;
+ if(!ah&&A.tg==='edificios')return{res:'ign',t,ra,rb,tr:0};
+ if(!ah)return{res:'sup',t,ra,rb,tr:0};
+ const res=ra>0&&rb===0?'win':rb>0&&ra===0?'lose':'tie';
  const tr=res==='win'?B.elixir-A.elixir*(1-ra):res==='lose'?-(A.elixir-B.elixir*(1-rb)):0;
- return{res,t,ra,rb,tr,ign:(!ah&&A.tg==='edificios')||(!bh&&B.tg==='edificios')}}
-// ¿Buena, media o mala contra ese rival?
+ return{res,t,ra,rb,tr,ign:!bh&&B.tg==='edificios'}}
 function rate(r){
- if(r.res==='ign')return r.t>=7?'good':r.t>=3.5?'mid':'bad';
+ if(r.res==='ign'||r.res==='sup')return r.t>=7?'good':r.t>=3.5?'mid':'bad';
  if(r.res==='win')return r.ra>=.35||r.tr>=1?'good':'mid';
  if(r.res==='lose')return r.rb<=.25&&r.tr>-1.5?'mid':'bad';
  return 'mid'}
 const RATE={good:['p-good','Buena'],mid:['p-mid','Media'],bad:['p-bad','Mala']};
 
-// Índice de poder
-function power(c){
- const w=1+abW(c)+(c.w||0);
- if(c.type==='hechizo')return c.dmg*Math.pow((+c.rad||1)/2.5,.6)*(1+(+c.tw||0)/200)*w/c.elixir;
- const n=c.type==='tropa'?Math.max(1,c.cnt|0):1,frag=Math.min(1,Math.pow(c.hp/500,.4));
- const ehp=c.hp*n*frag,edps=c.dmg/Math.max(.1,c.hs)*n*frag*(c.spl?1.35:1);
- let m=Math.sqrt(Math.max(0,ehp)*Math.max(0,edps));
- m*=1+Math.min(+c.range||1,7)*.04;
- m*=c.tg==='ambos'?1.15:c.tg==='edificios'?.95:1;
- if(c.type==='tropa'){m*=c.air?1.1:1;m*={lenta:.93,media:1,rapida:1.05,muyrapida:1.1}[c.spd]||1}
- else m*=Math.pow((+c.life||30)/30,.25)*.95;
- return m*w/c.elixir}
+// Índice de poder: devuelve también sus partes para poder explicarlo
+function parts(c){
+ const P=c.purpose||'atacar',w=1+abW(c)+(c.w||0),o={P,w};
+ if(c.type==='hechizo'){o.dmgE=c.dmg/c.elixir;o.radF=Math.pow((+c.rad||1)/2.5,.6);o.twF=1+(+c.tw||0)/200;o.p=c.dmg*o.radF*o.twF*w/c.elixir;return o}
+ const n=nunits(c),frag=Math.min(1,Math.pow(c.hp/500,.4)),fast=c.type==='tropa'&&['rapida','muyrapida'].includes(c.spd);
+ o.n=n;o.frag=frag;o.hpE=c.hp*n/c.elixir;o.dpsE=c.dmg/Math.max(.1,c.hs)*n/c.elixir;
+ o.heal=abVal(c,'cura')*n*(P==='curador'?1.6:.4);
+ const ehp=c.hp*n*frag,edps=c.dmg/Math.max(.1,c.hs)*n*frag*(c.spl?1.35:1)+o.heal;
+ o.core=P==='tanque'?Math.pow(Math.max(0,ehp),.7)*Math.pow(Math.max(0,edps),.3)*.63:Math.sqrt(Math.max(0,ehp)*Math.max(0,edps));
+ o.rangeF=1+Math.min(+c.range||1,7)*.04;
+ o.tgF=c.dmg<=0?1:c.tg==='ambos'?1.15:c.tg==='edificios'?.95:1;
+ o.airF=c.type==='tropa'&&c.air?1.1:1;
+ o.spdF=c.type==='tropa'?({lenta:.93,media:1,rapida:1.05,muyrapida:1.1}[c.spd]||1):Math.pow((+c.life||30)/30,.25)*.95;
+ o.purF=P==='spam'?(c.elixir<=3?1.06:.88):P==='doble'?(n>=2||fast?1.08:.93):1;
+ o.p=o.core*o.rangeF*o.tgF*o.airF*o.spdF*o.purF*w/c.elixir;return o}
+const power=c=>parts(c).p;
 function winrate(c,l,lv){if(c.type==='hechizo'){const k=UNITS.filter(u=>c.dmg*sc(l)>=u.hp*sc(lv)).length;return k/UNITS.length}
- let s=0,n=0;for(const u of UNITS){if(u===c)continue;const r=duel(c,l,u,lv);if(r.res==='nada'||r.res==='ign')continue;n++;s+=r.res==='win'?1:r.res==='tie'?.5:0}return n?s/n:.5}
+ let s=0,n=0;for(const u of UNITS){if(u===c)continue;const r=duel(c,l,u,lv);if(!['win','lose','tie'].includes(r.res))continue;n++;s+=r.res==='win'?1:r.res==='tie'?.5:0}return n?s/n:.5}
 const idx=(c,l=11,lv=11)=>power(c)*(.8+.4*winrate(c,l,lv));
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const M={u:med(UNITS.map(c=>idx(c))),s:med(SPELLS.map(c=>idx(c)))};
+const AVG={hpE:avg(UNITS.map(c=>c.hp*nunits(c)/c.elixir)),dpsE:avg(UNITS.filter(c=>c.dmg>0).map(c=>c.dmg/c.hs*nunits(c)/c.elixir)),dmgE:avg(SPELLS.map(c=>c.dmg/c.elixir))};
 const ratio=(c,l=11)=>idx(c,l,l)/(c.type==='hechizo'?M.s:M.u);
+const rel=(c,r)=>r/PURP[c.purpose||'atacar'][1];
 const TIERS=[[.7,'Inservible','Ni en un mazo de broma.','#7a8aa0'],[.88,'Floja','Le falta. Pide un buff.','#5b8dd8'],[1.12,'Balanceada','Sana para el juego. Bien ahí.','#1f9d55'],[1.3,'Fuerte','Va a ser meta, pero se banca.','#c98a00'],[1.55,'Rota','Todos la van a usar. Nerf en camino.','#ff6b3d'],[99,'Rotísima','Nerf de emergencia el mismo día.','#d6383a']];
 const tier=r=>TIERS.find(t=>r<t[0]);
+const tierOf=c=>tier(rel(c,ratio(c)));
+
+// ¿Por qué? Explicación del veredicto
+function explain(c){
+ const p=parts(c),L=[],pc=(a,b)=>Math.round((a/b-1)*100);
+ const add=(v,txt)=>L.push([v,txt]);
+ add(0,`Propósito: <b>${esc(PURP[p.P][0])}</b>. ${PURP[p.P][2]}`);
+ if(c.type==='hechizo'){
+  const d=pc(p.dmgE,AVG.dmgE);add(d,`Daño por elixir: ${fmt(p.dmgE)} (los hechizos de referencia promedian ${fmt(AVG.dmgE)}): ${sgn(d,0)}%.`);
+  if(p.radF!==1)add(p.radF>1?10:-10,`Radio de ${fmt(c.rad,1)} casillas: ${p.radF>1?'agarra más tropas':'agarra menos tropas'} (${sgn((p.radF-1)*100,0)}%).`);
+  add((p.twF-1.15)*100,`Hace ${fmt(c.tw)}% de daño a las torres.`);
+ }else{
+  const h=pc(p.hpE,AVG.hpE);add(h,`Vida por elixir: ${fmt(p.hpE)} (las de referencia promedian ${fmt(AVG.hpE)}): ${sgn(h,0)}%${p.P==='tanque'?' — como es tanque, esto pesa el doble':''}.`);
+  if(c.dmg<=0)add(p.heal>0?0:-100,p.heal>0?`No hace daño: su curación (${fmt(abVal(c,'cura'))} vida/s) ocupa ese lugar en la cuenta.`:'No hace daño ni cura: no aporta nada en una pelea.');
+  else{const k=pc(p.dpsE,AVG.dpsE);add(k,`Daño por segundo por elixir: ${fmt(p.dpsE)} (promedio ${fmt(AVG.dpsE)}): ${sgn(k,0)}%.`)}
+  if(p.heal>0&&c.dmg>0)add(15,`Su curación (${fmt(abVal(c,'cura'))} vida/s) suma como si fuera daño extra.`);
+  if(p.frag<1)add(-Math.round((1-p.frag)*100),`Cada unidad tiene poca vida (${fmt(c.hp)}): muere fácil con hechizos y daño en área (−${fmt((1-p.frag)*100)}%).`);
+  if(c.spl&&c.dmg>0)add(35,'Daño en área: le pega a varias tropas a la vez (+35%).');
+  if(p.rangeF>1.1)add(Math.round((p.rangeF-1)*100),`Alcance de ${fmt(c.range,1)} casillas: ${c.dmg>0?'pega':'trabaja'} desde lejos (+${fmt((p.rangeF-1)*100)}%).`);
+  if(p.tgF!==1)add(Math.round((p.tgF-1)*100),c.tg==='ambos'?'Pega a aire y tierra (+15%).':'Solo ataca edificios: no se defiende sola (−5%).');
+  if(p.airF>1)add(10,'Es aérea: muchas tropas de tierra no la pueden tocar (+10%).');
+  if(p.spdF!==1)add(Math.round((p.spdF-1)*100),c.type==='tropa'?`Velocidad ${SPDN[c.spd].toLowerCase()} (${sgn((p.spdF-1)*100,0)}%).`:`Dura ${c.life} s (${sgn((p.spdF-1)*100,0)}%).`);
+  if(p.purF!==1)add(Math.round((p.purF-1)*100),p.P==='spam'?(c.elixir<=3?'Es barata, como pide una carta de spam (+6%).':`Cuesta ${c.elixir}: cara para ser de spam (−12%).`):(p.purF>1?'Tiene con qué presionar las dos líneas (+8%).':'Una sola unidad lenta no presiona dos líneas (−7%).'));
+ }
+ const aw=abW(c);if(aw>0)add(Math.round(aw*100),`Habilidades: +${fmt(aw*100)}% (${esc(abTxt(c).join(', '))})${p.P==='mecanica'?' — pesan 50% más por ser una mecánica nueva':''}.`);
+ if(c.w)add(Math.round(c.w*100),`Habilidad de ${mode==='evo'?'evolución':'héroe'}: +${fmt(c.w*100)}%.`);
+ if(c.elixir>=1)add(0,`Todo eso se divide por su costo: ${c.elixir} de elixir.`);
+ if(c.type!=='hechizo'){const wr=winrate(c,11,11),n=UNITS.filter(u=>['win','lose','tie'].includes(duel(c,11,u,11).res)).length;
+  add(n?Math.round((wr-.5)*40):0,n?`En los duelos gana el ${fmt(wr*100)}% (el punto medio es 50%): ${sgn((wr-.5)*40,0)}%.`:'No pelea mano a mano, así que los duelos no cuentan en su índice.')}
+ else{const wr=winrate(c,11,11);add(Math.round((wr-.25)*40),`Elimina de un golpe al ${fmt(wr*100)}% de las tropas de referencia.`)}
+ return L}
 
 // Categorías automáticas
 function autoCats(c){const o=new Set();
  if(c.type==='hechizo'){o.add(c.dmg>=600||c.elixir>=4?'hgrande':'hchico');if(c.elixir<=2)o.add('ciclo');if(c.rad>=3.5)o.add('area');return[...o]}
- const n=c.type==='tropa'?Math.max(1,c.cnt|0):1,dps=c.dmg/Math.max(.1,c.hs);
+ const n=nunits(c),dps=c.dmg/Math.max(.1,c.hs),hits=c.dmg>0;
  if(c.type==='estructura'){o.add('defensa');if(c.range>=7||c.tg==='edificios')o.add('asedio')}
- else{if(c.hp*n>=3000)o.add('tanque');else if(c.hp>=1200&&c.range<=1.6&&c.tg!=='edificios')o.add('minitanque');
-  if(c.tg==='edificios')o.add('wincon');if(c.range>=4.5)o.add('soporte');if(n>=4)o.add('enjambre')}
- if(c.tg==='ambos')o.add('antiaereo');if(c.spl)o.add('area');if(dps*n>=300&&c.tg!=='edificios')o.add('dps');if(c.elixir<=2)o.add('ciclo');
+ else{if(c.hp*n>=3000||c.purpose==='tanque')o.add('tanque');else if(c.hp>=1200&&c.range<=1.6&&c.tg!=='edificios'&&hits)o.add('minitanque');
+  if(c.tg==='edificios'&&hits)o.add('wincon');if(c.range>=4.5&&hits)o.add('soporte');if(n>=4)o.add('enjambre')}
+ if(abVal(c,'cura')>0||c.purpose==='curador')o.add('apoyo');
+ if(c.tg==='ambos'&&hits)o.add('antiaereo');if(c.spl&&hits)o.add('area');if(dps*n>=300&&c.tg!=='edificios')o.add('dps');if(c.elixir<=2||(c.purpose==='spam'&&c.elixir<=3))o.add('ciclo');
+ if(!o.size&&hits)o.add(c.range>=3?'soporte':'minitanque');
  return[...o]}
-// Arquetipos de mazo: nombre, explicación, pesos por categoría, extra(c), roles que necesita
+// Arquetipos: nombre, explicación, pesos por categoría, extra(c), roles que necesita
 const ARCH=[
- ['Beatdown','Juntás elixir y armás un empuje enorme detrás de un tanque.',{tanque:35,soporte:15,area:12,wincon:12,ciclo:-15},c=>c.elixir>=5?10:c.elixir<=2?-10:0,['tanque','soporte','area','hgrande']],
- ['Ciclo rápido','Mazo barato que vuelve a su carta de ataque antes de que el rival conteste.',{ciclo:30,wincon:15,hchico:12,defensa:10,tanque:-25},c=>c.elixir<=3?12:c.elixir>=5?-25:0,['wincon','ciclo','hchico','defensa']],
- ['Control','Defendés con ventaja de elixir y contraatacás despacito.',{dps:18,defensa:18,area:12,hgrande:12,antiaereo:10,minitanque:10},c=>0,['defensa','dps','hgrande','antiaereo']],
- ['Puente','Castigás en el puente con tropas rápidas apenas el rival gasta.',{minitanque:18,dps:15,wincon:12,soporte:5},c=>['rapida','muyrapida'].includes(c.spd)&&c.type==='tropa'?20:-5,['minitanque','wincon','dps','hchico']],
- ['Cebo de hechizos','Cartas frágiles que mueren con el mismo hechizo: el rival no puede con todas.',{enjambre:35,hchico:12,ciclo:10,tanque:-10},c=>0,['enjambre','hchico','wincon','defensa']],
+ ['Beatdown','Juntás elixir y armás un empuje enorme detrás de un tanque.',{tanque:35,soporte:15,apoyo:20,area:12,wincon:12,ciclo:-15},c=>(c.elixir>=5?10:c.elixir<=2?-10:0)+({curador:15,tanque:10,generador:8}[c.purpose]||0),['tanque','soporte','area','hgrande']],
+ ['Ciclo rápido','Mazo barato que vuelve a su carta de ataque antes de que el rival conteste.',{ciclo:30,wincon:15,hchico:12,defensa:10,tanque:-25},c=>(c.elixir<=3?12:c.elixir>=5?-25:0)+({spam:15,doble:8}[c.purpose]||0),['wincon','ciclo','hchico','defensa']],
+ ['Control','Defendés con ventaja de elixir y contraatacás despacito.',{dps:18,defensa:18,area:12,hgrande:12,antiaereo:10,minitanque:10,apoyo:5},c=>({control:20,generador:8}[c.purpose]||0),['defensa','dps','hgrande','antiaereo']],
+ ['Puente','Castigás en el puente con tropas rápidas apenas el rival gasta.',{minitanque:18,dps:15,wincon:12,soporte:5},c=>(['rapida','muyrapida'].includes(c.spd)&&c.type==='tropa'?20:-5)+({doble:15}[c.purpose]||0),['minitanque','wincon','dps','hchico']],
+ ['Cebo de hechizos','Cartas frágiles que mueren con el mismo hechizo: el rival no puede con todas.',{enjambre:35,hchico:12,ciclo:10,tanque:-10},c=>({spam:15}[c.purpose]||0),['enjambre','hchico','wincon','defensa']],
  ['Asedio','Le pegás a la torre desde tu lado con estructuras de largo alcance.',{asedio:45,defensa:15,hchico:10,ciclo:8},c=>0,['asedio','defensa','hchico','ciclo']],
  ['Aéreo','Todo por el aire: el rival se queda sin respuestas antiaéreas.',{antiaereo:10,wincon:10},c=>c.type==='tropa'&&c.air?35:-15,['wincon','antiaereo','hgrande','soporte']]];
-// Modos de juego: nombre, explicación, reglas [cond, puntos, motivo]
+const PMODE={curador:{'2v2':15,'Elixir triple':10,'Touchdown':-10},spam:{'Muerte súbita':8,'1v1 (Escalera)':8,'Elixir triple':-10},doble:{'1v1 (Escalera)':10,'Touchdown':10,'2v2':-5},tutorial:{'1v1 (Escalera)':5,'Elección (Draft)':-10},mecanica:{'Elección (Draft)':8},control:{'2v2':8},tanque:{'Elixir triple':8},generador:{'Megamazo':8}};
 function modes(c){const C=new Set(c.cats),sp=c.type==='hechizo',tr=c.type==='tropa',fast=tr&&['rapida','muyrapida'].includes(c.spd);
  return[
  ['1v1 (Escalera)','El clásico: una torre del rey, dos de princesa, elixir normal.',[[C.has('wincon'),15,'llega a la torre, que es lo que gana partidas'],[C.has('ciclo'),8,'barata, te ayuda a ciclar'],[C.has('defensa')||C.has('dps'),8,'defiende bien'],[c.elixir>=7,-10,'muy cara para elixir normal'],[C.size>=3,8,'cumple varios roles a la vez']]],
- ['2v2','Dos jugadores por lado, el doble de tropas en la arena.',[[c.spl||C.has('area'),18,'con el doble de tropas el daño en área rinde muchísimo'],[C.has('tanque'),12,'aguanta empujes de dos rivales'],[C.has('enjambre'),-12,'en 2v2 vuela con tanto daño en área'],[C.has('hgrande'),12,'pega a muchas tropas juntas'],[C.has('soporte'),8,'sostiene el tanque de tu compañero']]],
+ ['2v2','Dos jugadores por lado, el doble de tropas en la arena.',[[c.spl||C.has('area'),18,'con el doble de tropas el daño en área rinde muchísimo'],[C.has('tanque'),12,'aguanta empujes de dos rivales'],[C.has('apoyo'),10,'cura las tropas de los dos'],[C.has('enjambre'),-12,'en 2v2 vuela con tanto daño en área'],[C.has('hgrande'),12,'pega a muchas tropas juntas'],[C.has('soporte'),8,'sostiene el tanque de tu compañero']]],
  ['Muerte súbita','Elixir doble desde el arranque: la primera corona gana.',[[C.has('wincon'),20,'necesitás tocar la torre rápido'],[sp&&c.tw>=30,15,'buen daño a torres para rematar'],[C.has('tanque'),10,'con doble elixir se arma un empuje enorme'],[C.has('ciclo'),8,'llegás rápido a tu carta clave'],[c.type==='estructura'&&!C.has('asedio'),-12,'solo defender no te da la corona']]],
  ['Elixir triple','El elixir sobra: todo se juega en empujes gigantes.',[[c.elixir>=6,22,'su costo alto deja de doler'],[C.has('tanque'),12,'tanques uno detrás del otro'],[C.has('ciclo'),-15,'ser barata ya no importa'],[c.spl,10,'hay tropas por todos lados'],[C.has('enjambre'),-8,'se derrite en un mar de daño en área']]],
- ['Touchdown','Sin torres: ganás llevando una tropa a la zona del rival.',[[fast,22,'la velocidad lo es todo para anotar'],[c.tg==='edificios',-40,'no hay torres ni edificios que atacar'],[c.type==='estructura',-30,'sin torres que cuidar, casi no sirve'],[sp&&c.rad>=3,10,'limpia grupos que corren a anotar'],[C.has('enjambre'),10,'muchas unidades para colarse'],[tr&&c.spd==='lenta',-15,'demasiado lenta para anotar']]],
+ ['Touchdown','Sin torres: ganás llevando una tropa a la zona del rival.',[[fast,22,'la velocidad lo es todo para anotar'],[c.tg==='edificios'&&c.dmg>0,-40,'no hay torres ni edificios que atacar'],[c.type==='estructura',-30,'sin torres que cuidar, casi no sirve'],[sp&&c.rad>=3,10,'limpia grupos que corren a anotar'],[C.has('enjambre'),10,'muchas unidades para colarse'],[tr&&c.spd==='lenta',-15,'demasiado lenta para anotar']]],
  ['Elección (Draft)','Armás el mazo eligiendo cartas sobre la marcha.',[[C.has('antiaereo'),15,'pega al aire: siempre hace falta'],[c.spl,10,'flexible contra cualquier mazo'],[C.size>=3,10,'cumple varios roles'],[c.tg==='edificios',-8,'depende de que te toquen buenas cartas de apoyo']]],
  ['Megamazo','Mazos de 18 cartas y más elixir.',[[c.elixir>=6,12,'hay más elixir para pagarla'],[C.has('tanque'),10,'buen centro para un empuje grande'],[C.has('ciclo'),-12,'con 18 cartas no hay ciclo que valga'],[C.has('hgrande'),6,'remata empujes grandes']]]]
- .map(([n,d,rules])=>{const r=ratio(eff(c,'normal'));const act=rules.filter(x=>x[0]);let s=55+act.reduce((a,x)=>a+x[1],0)+Math.max(-15,Math.min(15,(r-1)*30));
+ .map(([n,d,rules])=>{const r=rel(c,ratio(eff(c,'normal'))),pb=(PMODE[c.purpose]||{})[n]||0;const act=rules.filter(x=>x[0]);if(pb)act.push([1,pb,`por su propósito (${PURP[c.purpose][0].replace(/ \(.*\)/,'').toLowerCase()})`]);
+  let s=55+act.reduce((a,x)=>a+x[1],0)+Math.max(-15,Math.min(15,(r-1)*30));
   return{n,d,s:Math.max(0,Math.min(100,Math.round(s))),why:act.sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,2).map(x=>(x[1]>0?'+ ':'− ')+x[2])}}).sort((x,y)=>y.s-x.s)}
+
+// Arena y tipo de jugador
+const ARENAS=['Estadio Duende','Foso de Huesos','Coliseo Bárbaro','Valle de Hechizos','Taller del Constructor','Arena P.E.K.K.A','Arena Real','Pico Helado','Arena Selvática','Montepuerco','Electrovalle','Pueblo Espeluznante','Escondite de los Pillos','Pico Sereno','Arena Legendaria'];
+function arena(c){
+ const why=[];let i={comun:0,especial:1,epica:3,legendaria:6,campeon:10}[c.rarity];why.push(`Calidad ${RAR[c.rarity].n.toLowerCase()}: arranca cerca de la arena ${i+1}.`);
+ const cx=(c.ab||[]).length+(c.evo.on?1:0)+(c.hero.on?1:0)+(c.purpose==='mecanica'?2:0)+(c.purpose==='control'?1:0);
+ if(cx>=2){i+=Math.min(4,cx-1);why.push(`Es compleja (${cx} cosas para aprender): mejor que llegue más tarde.`)}
+ if(c.purpose==='tutorial'){i=0;why.push('Es una carta tutorial: tiene que estar desde el principio.')}
+ i=Math.max(0,Math.min(ARENAS.length-1,i));
+ const th=c.type==='hechizo'?3:c.type==='estructura'?4:c.purpose==='curador'?6:-1;
+ if(th>=0&&Math.abs(th-i)<=2&&i!==th){i=th;why.push(`Le va por la temática de ${ARENAS[th]}.`)}
+ return{i,n:ARENAS[i],why}}
+function player(c){
+ let s=50;const why=[];const add=(v,t)=>{s+=v;why.push((v>0?'+ ':'− ')+t)};
+ const na=(c.ab||[]).length;if(na>=2)add(na*6,`tiene ${na} habilidades que hay que saber usar`);if(na===0)add(-8,'no tiene habilidades: se entiende al toque');
+ const pp={spam:[15,'el spam pide timing y ciclar bien'],doble:[15,'jugar dos líneas a la vez es difícil'],control:[15,'controlar exige leer al rival'],mecanica:[12,'una mecánica nueva hay que dominarla'],curador:[8,'hay que ubicarla bien detrás del tanque'],tutorial:[-30,'pensada para aprender'],tanque:[-10,'se tira y hace su trabajo sola']}[c.purpose];
+ if(pp)add(pp[0],pp[1]);
+ if(c.tg==='edificios'&&c.dmg>0&&c.hp*nunits(c)>=3000)add(-10,'tanque que va a la torre: fácil de jugar');
+ if(c.elixir<=2)add(8,'barata: rinde más en manos de alguien que cicla rápido');
+ if(c.elixir>=7)add(-8,'cara y contundente: impresiona en partidas casuales');
+ const r=rel(c,ratio(c));if(r>=1.3)add(-12,'está muy fuerte: le sirve a cualquiera sin practicar');
+ if(c.hero.on)add(6,'el héroe agrega una decisión extra (cuándo activarlo)');
+ s=Math.max(0,Math.min(100,Math.round(s)));
+ return{s,n:s<40?'Jugador casual':s<=60?'Para los dos':'Jugador competitivo',why}}
+
+// Counters
+function counters(c,lv){
+ const l=+card.level;
+ if(c.type==='hechizo'){const k=UNITS.map(u=>({u,tr:u.elixir-c.elixir,ok:c.dmg*sc(l)>=(u.hp+abVal(u,'escudo'))*sc(lv)})).filter(x=>x.ok&&x.tr>=0).sort((a,b)=>b.tr-a.tr).slice(0,4);
+  return{beats:k.map(x=>[x.u.name,`la elimina de un golpe (${sgn(x.tr,0)} de elixir)`]),beaten:[]}}
+ const rows=UNITS.map(u=>({u,r:duel(c,l,u,lv)})).filter(x=>x.r.res!=='nada');
+ let beats,beaten;
+ if(c.dmg<=0||c.tg==='edificios'){
+  beats=rows.filter(x=>x.r.res==='win'||(x.r.ign&&x.r.res==='win')).sort((a,b)=>b.r.tr-a.r.tr).slice(0,3).map(x=>[x.u.name,`le gana con ${fmt(x.r.ra*100)}% de vida`]);
+  beaten=rows.filter(x=>['ign','sup','lose'].includes(x.r.res)).sort((a,b)=>a.r.t/a.u.elixir-b.r.t/b.u.elixir).slice(0,3).map(x=>[x.u.name,`la frena en ${fmt(x.r.t,1)} s por ${x.u.elixir} de elixir`]);
+ }else{
+  beats=rows.filter(x=>x.r.res==='win'&&x.r.tr>0&&!(x.r.ign&&x.r.t>=8)).sort((a,b)=>b.r.tr-a.r.tr).slice(0,3).map(x=>[x.u.name,`le gana y te deja ${sgn(x.r.tr)} de elixir`]);
+  beaten=rows.filter(x=>x.r.res==='lose').sort((a,b)=>a.r.tr-b.r.tr).slice(0,3).map(x=>[x.u.name,`la mata en ${fmt(x.r.t,1)} s y te deja ${sgn(x.r.tr)} de elixir`]);
+ }
+ const hp=(c.hp+abVal(c,'escudo'))*sc(l);
+ for(const s of SPELLS)if(s.dmg*sc(lv)>=hp&&s.elixir<=c.elixir&&beaten.length<5)beaten.push([s.name,`la elimina de un golpe (${sgn(s.elixir-c.elixir,0)} de elixir para vos)`]);
+ return{beats,beaten}}
+// Compañeros para combos según lo que es la carta
+function partnersFor(c){const C=new Set(c.cats);
+ if(c.purpose==='curador'||C.has('apoyo'))return['Caballero','P.E.K.K.A','Valquiria'];
+ if(C.has('tanque'))return['Mosquetera','Mago','Bebé dragón'];
+ if(C.has('wincon'))return['Valquiria','Mosquetera','Caballero'];
+ if(C.has('enjambre'))return['Gigante','Caballero','Mosquetera'];
+ if(C.has('soporte')||C.has('antiaereo'))return['Gigante','Caballero','Valquiria'];
+ if(c.type==='estructura')return['Mosquetera','Valquiria','Montapuercos'];
+ return['Caballero','Mosquetera','Gigante']}
+function combos(c,lv){
+ if(c.type==='hechizo'){
+  return[['Gigante','Tanque adelante y tu hechizo limpia lo que lo frena por detrás.'],['Montapuercos','Clásico: la tropa va a la torre y el hechizo saca a quien defiende.'],['Mago','Tu hechizo remata a las tropas que el mago dejó tocadas.']].map(([n,t])=>({txt:`${esc(n)} + ${esc(c.name||'tu hechizo')}`,res:t}))}
+ const l=+card.level;
+ return partnersFor(c).filter(n=>n!==c.name).map(n=>{const P=byName(n);
+  const threats=UNITS.filter(u=>u!==P&&u.tg!=='edificios'&&u.name!==c.name&&(canHit(P,u)||canHit(c,u))).map(u=>({u,r:sim([{c:P,l:lv}],[{c:u,l:lv}])})).filter(x=>x.r.ra===0).sort((a,b)=>a.r.rb-b.r.rb);
+  const R=threats[0]?.u||byName('Mini P.E.K.K.A');
+  const solo=sim([{c:P,l:lv}],[{c:R,l:lv}]),both=sim([{c:P,l:lv},{c,l}],[{c:R,l:lv}]);
+  const won=both.rb===0&&both.ra>0;
+  return{P:n,R:R.name,txt:`${esc(n)} + ${esc(c.name||'tu carta')} vs ${esc(R.name)}`,
+   res:`Solo, ${esc(n)} ${solo.ra===0?'pierde':'aguanta'} (al rival le queda ${fmt(solo.rb*100)}%). Juntos: ${won?`<span class="pos">ganan</span> en ${fmt(both.t,1)} s y le queda ${fmt(both.pa[0].r*100)}% a ${esc(n)}`:`<span class="neg">pierden</span>; al rival le queda ${fmt(both.rb*100)}%`}. Elixir: ${P.elixir+c.elixir} contra ${R.elixir}.`,won}})}
 
 // Arte de reemplazo
 const ART={tropa:'<path d="M100 40l40 16v40c0 34-18 56-40 68-22-12-40-34-40-68V56z" fill="#fff" opacity=".9"/><path d="M100 58l7 10v52h-14V68z" fill="#1b3a8c"/><path d="M82 120h36M100 122v18" stroke="#1b3a8c" stroke-width="9" stroke-linecap="round"/>',
@@ -489,13 +667,16 @@ function renderCard(){
  $('#cardBox').innerHTML=`<div class="card r-${card.rarity} ${mode==='evo'?'evo':''} ${mode==='hero'?'hero':''}" role="img" aria-label="${esc(card.name||'Carta sin nombre')}">${badge}<div class="drop">${drop()}<span>${esc(card.elixir)}</span></div><div class="in"><div class="lvl">Nivel ${l}</div><div class="art">${art}</div><div class="plate"><div class="nm">${esc(card.name||'Sin nombre')}</div><div class="sub">${r.n} · ${TYPE[card.type]}</div></div></div></div>`;
  const st=[];
  if(c.type==='hechizo'){st.push(['Daño',fmt(S(c.dmg,l))],['Daño a torres',fmt(S(c.dmg*c.tw/100,l))],['Radio',fmt(c.rad,1)+' cas.'],['Elixir',card.elixir])}
- else{const n=c.type==='tropa'?c.cnt:1;
-  st.push(['Vida'+(n>1?' (c/u)':''),fmt(S(c.hp,l))],['Daño'+(c.spl?' en área':''),fmt(S(c.dmg,l))],['Daño por seg.',fmt(S(c.dmg/c.hs,l))],['Vel. de ataque',fmt(c.hs,1)+' s']);
+ else{const n=nunits(c);
+  st.push(['Vida'+(n>1?' (c/u)':''),fmt(S(c.hp,l))]);
+  if(c.dmg>0)st.push(['Daño'+(c.spl?' en área':''),fmt(S(c.dmg,l))],['Daño por seg.',fmt(S(c.dmg/c.hs,l))],['Vel. de ataque',fmt(c.hs,1)+' s']);
+  if(abVal(c,'cura'))st.push(['Curación',fmt(S(abVal(c,'cura'),l))+' /s']);
   if(c.type==='tropa')st.push(['Velocidad',SPDN[c.spd]]);else st.push(['Duración',c.life+' s']);
-  st.push(['Alcance',c.range<=1.5?'Cuerpo a cuerpo':fmt(c.range,1)+' cas.'],['Objetivos',TGN[c.tg]]);
+  st.push(['Alcance',c.range<=1.5?'Cuerpo a cuerpo':fmt(c.range,1)+' cas.']);if(c.dmg>0)st.push(['Objetivos',TGN[c.tg]]);
   if(n>1)st.push(['Unidades','x'+n]);if(c.type==='tropa'&&c.air)st.push(['Tipo','Aérea'])}
  $('#stats').innerHTML=st.map(s=>`<li><small>${s[0]}</small><b>${esc(s[1])}</b></li>`).join('');
  let d=esc(card.desc);const ab=abTxt(card);
+ if(card.purpose!=='atacar')d+=`<br><b>Propósito:</b> ${esc(PURP[card.purpose][0])}`;
  if(ab.length)d+=`<br><b>Habilidades:</b> ${esc(ab.join(' · '))}`;
  if(card.cats.length)d+=`<br><b>Categorías:</b> ${esc(card.cats.map(k=>CATN[k]).join(', '))}`;
  if(mode==='evo'&&card.evo.on)d+=`<br><b>Evo (cada ${card.evo.cyc} ciclo${card.evo.cyc>1?'s':''}):</b> ${esc(card.evo.txt)}`;
@@ -504,19 +685,21 @@ function renderCard(){
  document.querySelectorAll('.seg button').forEach(b=>{const m=b.dataset.m;b.disabled=m!=='normal'&&!card[m].on;b.setAttribute('aria-pressed',m===mode)});
 }
 function renderVerdict(){
- const c=eff(card,mode),r=ratio(c,11),t=tier(r),wr=winrate(c,11,11);
- const pos=Math.max(1,Math.min(99,(r-.5)/1.3*100));
+ const c=eff(card,mode),r=ratio(c,11),rr=rel(c,r),t=tier(rr),wr=winrate(c,11,11),ctr=PURP[c.purpose][1];
+ const pos=Math.max(1,Math.min(99,(rr-.5)/1.3*100));
  $('#verdict').style.background=`linear-gradient(150deg,${t[3]},#14183a)`;
  $('#verdict').innerHTML=`<div style="opacity:.85;font-weight:700;font-size:14px">Veredicto${mode!=='normal'?' ('+(mode==='evo'?'evolución':'héroe')+')':''}</div>
- <div class="big">${t[1]} · ${fmt(r,2)}</div><div style="margin-top:4px">${t[2]} ${c.type==='hechizo'?`Elimina ${fmt(wr*100)}% de las tropas de referencia de un golpe.`:`Gana ${fmt(wr*100)}% de sus duelos a nivel 11.`}</div>
+ <div class="big">${t[1]} · ${fmt(r,2)}</div><div style="margin-top:4px">${t[2]} ${c.type==='hechizo'?`Elimina ${fmt(wr*100)}% de las tropas de referencia de un golpe.`:c.dmg<=0?'No pelea sola: mirá los combos.':`Gana ${fmt(wr*100)}% de sus duelos a nivel 11.`}${ctr!==1?` Para su propósito, lo ideal es ${fmt(ctr,2)}.`:''}</div>
  <div class="meter" aria-hidden="true"><i style="left:${pos}%"></i></div><div class="ticks"><span>Inservible</span><span>Balanceada</span><span>Rota</span></div>`;
+ const L=explain(c);
+ $('#why').innerHTML=L.map(([v,txt])=>`<li class="${v>4?'up':v<-4?'down':'eq'}">${txt}</li>`).join('');
  return r}
 function renderLevels(){
  const c=eff(card,mode),s=RAR[card.rarity].s,rows=[];
  for(let l=s;l<=15;l++)rows.push(l);
- const sp=c.type==='hechizo';
- $('#lvTable').innerHTML=`<thead><tr><th>Nivel</th>${sp?'<th class="n">Daño</th><th class="n">Daño a torres</th>':'<th class="n">Vida</th><th class="n">Daño</th><th class="n">Daño por seg.</th>'}<th class="n">vs nivel 11</th></tr></thead><tbody>`+
- rows.map(l=>`<tr class="${l==card.level?'cur':''}"><td>${l}${l==15?' (máx.)':''}</td>${sp?`<td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg*c.tw/100,l))}</td>`:`<td class="n">${fmt(S(c.hp,l))}</td><td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg/c.hs,l))}</td>`}<td class="n">${l>=11?'+':''}${fmt((sc(l)-1)*100)}%</td></tr>`).join('')+'</tbody>';
+ const sp=c.type==='hechizo',h=abVal(c,'cura')>0;
+ $('#lvTable').innerHTML=`<thead><tr><th>Nivel</th>${sp?'<th class="n">Daño</th><th class="n">Daño a torres</th>':`<th class="n">Vida</th><th class="n">Daño</th><th class="n">Daño por seg.</th>${h?'<th class="n">Curación /s</th>':''}`}<th class="n">vs nivel 11</th></tr></thead><tbody>`+
+ rows.map(l=>`<tr class="${l==card.level?'cur':''}"><td>${l}${l==15?' (máx.)':''}</td>${sp?`<td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg*c.tw/100,l))}</td>`:`<td class="n">${fmt(S(c.hp,l))}</td><td class="n">${fmt(S(c.dmg,l))}</td><td class="n">${fmt(S(c.dmg/c.hs,l))}</td>${h?`<td class="n">${fmt(S(abVal(c,'cura'),l))}</td>`:''}`}<td class="n">${l>=11?'+':''}${fmt((sc(l)-1)*100)}%</td></tr>`).join('')+'</tbody>';
 }
 function rivals(){const extra=$('#d-coll').checked?coll.map(norm).filter(x=>x.type!=='hechizo'&&x.name!==card.name).map(x=>Object.assign(x,{mine:true})):[];return UNITS.concat(extra)}
 function renderDuels(){
@@ -528,20 +711,48 @@ function renderDuels(){
   const kills=rows.filter(x=>x.k).length;
   $('#duelSum').innerHTML=`<div class="chip"><b>${kills}</b> de ${rows.length} eliminadas de un golpe</div><div class="chip">Nivel ${l} vs nivel ${lv}</div>`;
   $('#duelTable').innerHTML='<thead><tr><th>Carta</th><th class="n">Elixir</th><th>Resultado</th><th>Contra ella</th><th class="n">A cuánto queda</th><th class="n">Intercambio</th></tr></thead><tbody>'+
-  rows.filter(x=>f==='all'||(f==='win'&&x.k)||(f==='lose'&&!x.k)||(f==='good'&&x.rt==='good')||(f==='bad'&&x.rt==='bad')).map(x=>`<tr><td>${nm(x.u)}</td><td class="n">${x.u.elixir}</td><td><span class="pill ${x.k?'p-win':'p-lose'}">${x.part?'Elimina parte':x.k?'Elimina':'Sobrevive'}</span></td><td><span class="pill ${RATE[x.rt][0]}">${RATE[x.rt][1]}</span></td><td class="n">${fmt(x.left*100)}% de vida</td><td class="n ${x.k?(x.tr>=0?'pos':'neg'):''}">${x.k?(x.tr>=0?'+':'')+fmt(x.tr):'—'}</td></tr>`).join('')+'</tbody>';
+  rows.filter(x=>f==='all'||(f==='win'&&x.k)||(f==='lose'&&!x.k)||(f==='good'&&x.rt==='good')||(f==='bad'&&x.rt==='bad')).map(x=>`<tr><td>${nm(x.u)}</td><td class="n">${x.u.elixir}</td><td><span class="pill ${x.k?'p-win':'p-lose'}">${x.part?'Elimina parte':x.k?'Elimina':'Sobrevive'}</span></td><td><span class="pill ${RATE[x.rt][0]}">${RATE[x.rt][1]}</span></td><td class="n">${fmt(x.left*100)}% de vida</td><td class="n ${x.k?(x.tr>=0?'pos':'neg'):''}">${x.k?sgn(x.tr,0):'—'}</td></tr>`).join('')+'</tbody>';
   $('#ignNote').textContent='';$('#spellNote').textContent='Es un hechizo: arriba ves a qué tropas elimina de un golpe y a cuánta vida deja a las que sobreviven.';$('#spellChips').innerHTML='';return}
  const rows=rivals().map(u=>{const r=duel(c,l,u,lv);return{u,r,rt:r.res==='nada'?null:rate(r)}}).filter(x=>x.r.res!=='nada');
- const w=rows.filter(x=>x.r.res==='win').length,lo=rows.filter(x=>x.r.res==='lose').length,tr=rows.reduce((s,x)=>s+x.r.tr,0);
- const cnt=k=>rows.filter(x=>x.rt===k).length;
- $('#duelSum').innerHTML=`<div class="chip"><span class="pos">${w} gana</span> · <span class="neg">${lo} pierde</span> · ${rows.filter(x=>x.r.res==='tie').length} empata${rows.some(x=>x.r.res==='ign')?` · ${rows.filter(x=>x.r.res==='ign').length} las ignora`:''}</div><div class="chip">Buena contra ${cnt('good')} · media contra ${cnt('mid')} · mala contra ${cnt('bad')}</div><div class="chip">Intercambio total: <b class="${tr>=0?'pos':'neg'}">${tr>=0?'+':''}${fmt(tr,1)}</b> de elixir</div><div class="chip">Nivel ${l} vs nivel ${lv}</div>`;
- const lab=x=>{if(x.r.res==='ign')return['p-ign','La ignora'];if(x.r.ign)return['p-ign','Te ignora'];return x.r.res==='win'?['p-win','Gana']:x.r.res==='lose'?['p-lose','Pierde']:['p-tie','Empate']};
+ const cnt=k=>rows.filter(x=>x.r.res===k).length,cr=k=>rows.filter(x=>x.rt===k).length,tr=rows.reduce((s,x)=>s+x.r.tr,0);
+ $('#duelSum').innerHTML=`<div class="chip"><span class="pos">${cnt('win')} gana</span> · <span class="neg">${cnt('lose')} pierde</span> · ${cnt('tie')} empata${cnt('ign')?` · ${cnt('ign')} las ignora`:''}${cnt('sup')?` · ${cnt('sup')} no pelea`:''}</div><div class="chip">Buena contra ${cr('good')} · media contra ${cr('mid')} · mala contra ${cr('bad')}</div><div class="chip">Intercambio total: <b class="${tr>=0?'pos':'neg'}">${sgn(tr)}</b> de elixir</div><div class="chip">Nivel ${l} vs nivel ${lv}</div>`;
+ const lab=x=>{if(x.r.res==='ign')return['p-ign','La ignora'];if(x.r.res==='sup')return['p-ign','No pelea'];if(x.r.ign)return['p-ign','Te ignora'];return x.r.res==='win'?['p-win','Gana']:x.r.res==='lose'?['p-lose','Pierde']:['p-tie','Empate']};
  $('#duelTable').innerHTML='<thead><tr><th>Rival</th><th class="n">Elixir</th><th>Resultado</th><th>Contra él</th><th class="n">Tiempo</th><th class="n">Tu vida</th><th class="n">Vida del rival</th><th class="n">Intercambio</th></tr></thead><tbody>'+
- rows.filter(x=>f==='all'||((f==='win'||f==='lose')&&x.r.res===f)||((f==='good'||f==='bad')&&x.rt===f)).map(x=>{const [cl,tx]=lab(x);return`<tr><td>${nm(x.u)}</td><td class="n">${x.u.elixir}</td><td><span class="pill ${cl}">${tx}</span></td><td><span class="pill ${RATE[x.rt][0]}">${RATE[x.rt][1]}</span></td><td class="n">${x.r.t>=59.9?'60+ s':fmt(x.r.t,1)+' s'}</td><td class="n">${fmt(x.r.ra*100)}%</td><td class="n">${x.r.rb>0?fmt(x.r.rb*100)+'%':'muerto'}</td><td class="n ${x.r.tr>0?'pos':x.r.tr<0?'neg':''}">${x.r.tr>0?'+':''}${fmt(x.r.tr,1)}</td></tr>`}).join('')+'</tbody>';
- $('#ignNote').textContent=rows.some(x=>x.r.res==='ign')?'«La ignora»: tu carta va directo a la torre. Ahí “Tiempo” es lo que tarda ese rival en frenarla: 7 s o más es buena (llega a pegar), menos de 3,5 s es mala.':'';
- const n=c.type==='tropa'?c.cnt:1,hp=c.hp*sc(l)+abVal(c,'escudo')*sc(l);
+ rows.filter(x=>f==='all'||((f==='win'||f==='lose')&&x.r.res===f)||((f==='good'||f==='bad')&&x.rt===f)).map(x=>{const [cl,tx]=lab(x);return`<tr><td>${nm(x.u)}</td><td class="n">${x.u.elixir}</td><td><span class="pill ${cl}">${tx}</span></td><td><span class="pill ${RATE[x.rt][0]}">${RATE[x.rt][1]}</span></td><td class="n">${x.r.t>=59.9?'60+ s':fmt(x.r.t,1)+' s'}</td><td class="n">${fmt(x.r.ra*100)}%</td><td class="n">${x.r.rb>0?fmt(x.r.rb*100)+'%':'muerto'}</td><td class="n ${x.r.tr>0?'pos':x.r.tr<0?'neg':''}">${sgn(x.r.tr)}</td></tr>`}).join('')+'</tbody>';
+ const notes=[];
+ if(cnt('ign'))notes.push('«La ignora»: tu carta va directo a la torre. Ahí “Tiempo” es lo que tarda ese rival en frenarla: 7 s o más es buena (llega a pegar), menos de 3,5 s es mala.');
+ if(cnt('sup'))notes.push('«No pelea»: tu carta no hace daño. “Tiempo” es cuánto aguanta sola; su valor real está en los combos de más abajo.');
+ $('#ignNote').textContent=notes.join(' ');
+ const n=nunits(c),hp=(c.hp+abVal(c,'escudo'))*sc(l);
  $('#spellNote').textContent=`¿Qué hechizo de nivel ${lv} la elimina de un golpe?`+(n>1?' (por unidad)':'');
- $('#spellChips').innerHTML=SPELLS.map(s=>{const dm=s.dmg*sc(lv),k=dm>=hp,tr=s.elixir-card.elixir;return`<div class="chip"><b>${esc(s.name)}</b> (${s.elixir}): ${k?`<span class="neg">la elimina</span> · intercambio ${tr>=0?'+':''}${tr} para el rival`:`<span class="pos">sobrevive</span> con ${fmt((1-dm/hp)*100)}%`}</div>`}).join('');
+ $('#spellChips').innerHTML=SPELLS.map(s=>{const dm=s.dmg*sc(lv),k=dm>=hp,tr=s.elixir-card.elixir;return`<div class="chip"><b>${esc(s.name)}</b> (${s.elixir}): ${k?`<span class="neg">la elimina</span> · intercambio ${sgn(tr,0)} para el rival`:`<span class="pos">sobrevive</span> con ${fmt((1-dm/hp)*100)}%`}</div>`}).join('');
 }
+function renderCombos(){
+ const c=eff(card,mode),lv=+$('#d-lv').value||11,ct=counters(c,lv);
+ const li=a=>a.length?a.map(([n,t])=>`<div class="chip"><b>${esc(n)}</b>: ${esc(t)}</div>`).join(''):'<p class="muted">Ninguna clara.</p>';
+ $('#beats').innerHTML=li(ct.beats);
+ $('#beaten').innerHTML=c.type==='hechizo'?'<p class="muted">A un hechizo no se lo countera: se lo esquiva separando las tropas o jugando cartas con más vida que su daño.</p>':li(ct.beaten);
+ const cb=combos(c,lv);
+ if(!scTouched&&cb[0]&&cb[0].P){$('#sc-p').value='r:'+cb[0].P;$('#sc-r').value='r:'+cb[0].R;$('#sc-r2').value=''}
+ $('#combos').innerHTML=cb.map(x=>`<div class="it${x.won?' top':''}"><div class="hd"><b>${x.txt}</b></div><p>${x.res}</p></div>`).join('');
+ runScenario()}
+function scOpts(){
+ const units=UNITS.map(u=>u.name),mine=coll.map(norm).filter(x=>x.type!=='hechizo'&&x.name);
+ const o=(sel,none)=>{const v=sel.value;sel.innerHTML=(none?'<option value="">Ninguno</option>':'')+units.map(n=>`<option value="r:${esc(n)}">${esc(n)}</option>`).join('')+mine.map((x,i)=>`<option value="c:${i}">${esc(x.name)} (tuya)</option>`).join('');if([...sel.options].some(op=>op.value===v))sel.value=v};
+ o($('#sc-p'),true);o($('#sc-r'),false);o($('#sc-r2'),true);
+ if(!$('#sc-r').value||$('#sc-r').value==='r:Duendes')$('#sc-r').value='r:Mini P.E.K.K.A'}
+const pick=v=>!v?null:v.startsWith('r:')?byName(v.slice(2)):norm(coll.map(norm).filter(x=>x.type!=='hechizo'&&x.name)[+v.slice(2)]);
+function runScenario(){
+ const c=eff(card,mode);if(c.type==='hechizo'){$('#scBox').classList.add('hide');$('#scSpell').classList.remove('hide');return}
+ $('#scBox').classList.remove('hide');$('#scSpell').classList.add('hide');
+ const lv=+$('#d-lv').value||11,P=pick($('#sc-p').value),R1=pick($('#sc-r').value),R2=pick($('#sc-r2').value);if(!R1)return;
+ const A=(P?[{c:P,l:lv}]:[]).concat([{c,l:+card.level}]),B=[{c:R1,l:lv}].concat(R2?[{c:R2,l:lv}]:[]);
+ const s=sim(A,B),win=s.rb===0&&s.ra>0,lose=s.ra===0&&s.rb>0;
+ const eA=A.reduce((x,g)=>x+g.c.elixir,0),eB=B.reduce((x,g)=>x+g.c.elixir,0);
+ const row=g=>`${esc(g.c.name||'Tu carta')}: ${g.r>0?fmt(g.r*100)+'% de vida':'muerto'}`;
+ $('#scOut').innerHTML=`<div class="big disp ${win?'pos':lose?'neg':''}">${win?'Gana tu equipo':lose?'Gana el rival':'Nadie termina de ganar'}</div>
+ <p>${fmt(s.t,1)} s de pelea · Elixir: ${eA} contra ${eB}</p>
+ <p><b>Tu equipo:</b> ${s.pa.map(row).join(' · ')}<br><b>Rival:</b> ${s.pb.map(row).join(' · ')}</p>`}
 function renderDeck(){
  const c=card,C=new Set(c.cats);
  const list=ARCH.map(([n,d,wts,ex,need])=>{let s=20+Object.entries(wts).reduce((a,[k,v])=>a+(C.has(k)?v:0),0)+ex(c);return{n,d,need,s:Math.max(0,Math.min(100,Math.round(s)))}}).sort((a,b)=>b.s-a.s).slice(0,3);
@@ -549,39 +760,43 @@ function renderDeck(){
   return`<div class="it ${i?'':'top'}"><div class="hd"><b>${i?'':'Mejor opción: '}${x.n}</b><span>${x.s}%</span></div><div class="bar"><i style="width:${x.s}%"></i></div><p>${x.d}${i===0&&miss.length?`<br><b>Completalo con:</b> ${esc(miss.join(', '))}.`:''}</p></div>`}).join('')
   +(C.size?'':'<p class="muted">Tu carta no tiene categorías: marcá alguna en la forja.</p>');
  $('#modes').innerHTML=modes(c).map((m,i)=>`<div class="it ${i?'':'top'}"><div class="hd"><b>${m.n}</b><span>${m.s}/100</span></div><div class="bar"><i style="width:${m.s}%"></i></div><p>${m.d}${m.why.length?'<br>'+m.why.map(esc).join('<br>'):''}</p></div>`).join('');
+ const a=arena(c),p=player(c);
+ $('#arena').innerHTML=`<div class="it top"><div class="hd"><b>Arena ${a.i+1}: ${a.n}</b></div><p>${a.why.map(esc).join('<br>')}</p></div>`;
+ $('#player').innerHTML=`<div class="it top"><div class="hd"><b>${p.n}</b><span>${p.s}/100</span></div><div class="pbar"><i style="left:${p.s}%"></i></div><div class="ticks muted"><span>Casual</span><span>Competitivo</span></div><p>${p.why.map(esc).join('<br>')}</p></div>`;
 }
 function suggestions(r){
- const c=card,sp=c.type==='hechizo',out=[];
- if(r>=.88&&r<1.12){$('#sugg').innerHTML='<div class="it"><span>Está balanceada. No toques nada… o rompela a propósito y mirá qué pasa.</span></div>';return}
- const nerf=r>1.12,fx=sp?1/r:Math.pow(r,-1.4),pct=Math.round(Math.min(.4,Math.abs(1-fx))*100);
+ const c=card,sp=c.type==='hechizo',out=[],ctr=PURP[c.purpose][1],rr=r/ctr;
+ if(rr>=.88&&rr<1.12){$('#sugg').innerHTML='<div class="it"><span>Está balanceada para lo que busca. No toques nada… o rompela a propósito y mirá qué pasa.</span></div>';return}
+ const nerf=rr>1.12,fx=sp?1/rr:Math.pow(rr,-1.4),pct=Math.round(Math.min(.4,Math.abs(1-fx))*100);
  const sign=nerf?'−':'+',mul=nerf?1-pct/100:1+pct/100;
  if(!sp)out.push([`Vida ${sign}${pct}% (${fmt(c.hp)} → ${fmt(Math.round(c.hp*mul))})`,{hp:Math.round(c.hp*mul)}]);
- out.push([`Daño ${sign}${pct}% (${fmt(c.dmg)} → ${fmt(Math.round(c.dmg*mul))})`,{dmg:Math.round(c.dmg*mul)}]);
- if(!sp){const hs=+(c.hs*(nerf?1+pct/200:1-pct/200)).toFixed(1);if(hs!==c.hs&&hs>=.3)out.push([`Vel. de ataque ${fmt(c.hs,1)} s → ${fmt(hs,1)} s`,{hs}])}
+ if(c.dmg>0)out.push([`Daño ${sign}${pct}% (${fmt(c.dmg)} → ${fmt(Math.round(c.dmg*mul))})`,{dmg:Math.round(c.dmg*mul)}]);
+ if(!sp&&c.dmg>0){const hs=+(c.hs*(nerf?1+pct/200:1-pct/200)).toFixed(1);if(hs!==c.hs&&hs>=.3)out.push([`Vel. de ataque ${fmt(c.hs,1)} s → ${fmt(hs,1)} s`,{hs}])}
  const e=c.elixir+(nerf?1:-1);if(e>=1&&e<=10)out.push([`Elixir ${c.elixir} → ${e}`,{elixir:e}]);
  if(sp)out.push([`Radio ${fmt(c.rad,1)} → ${fmt(Math.max(1,c.rad+(nerf?-.5:.5)),1)} casillas`,{rad:Math.max(1,c.rad+(nerf?-.5:.5))}]);
- const k=(c.ab||[]).find(k=>AB[k]);
- if(k){const a=AB[k],v=abVal(c,k),nv=Math.max(a.min,Math.min(a.max,+(v*(nerf?.7:1.3)).toFixed(a.st<1?1:0)));if(nv!==v)out.push([`${a.n}: ${fmt(v,v%1?1:0)} → ${fmt(nv,nv%1?1:0)} ${a.u}`,{abv:Object.assign({},c.abv,{[k]:nv})}])}
+ const ks=(c.ab||[]).filter(k=>AB[k]).sort((a,b)=>(b==='cura')-(a==='cura')).slice(0,2);
+ for(const k of ks){const a=AB[k],v=abVal(c,k),f=k==='cura'&&c.purpose==='curador'?(nerf?1/rr:Math.min(1.6,1/rr)):(nerf?.7:1.3);const nv=Math.max(a.min,Math.min(a.max,+(v*f).toFixed(a.st<1?1:0)));if(nv!==v)out.push([`${a.n.replace(/ \(.*\)/,'')}: ${fmt(v,v%1?1:0)} → ${fmt(nv,nv%1?1:0)} ${a.u}`,{abv:Object.assign({},c.abv,{[k]:nv})}])}
  $('#sugg').innerHTML=`<div class="muted"><b>${nerf?'Nerfeos':'Buffs'}</b> posibles (elegí uno):</div>`+out.map((o,i)=>`<div class="it"><span>${o[0]}</span><button type="button" data-s="${i}" class="${nerf?'':'gold'}">Aplicar</button></div>`).join('');
  $('#sugg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{const [txt,ch]=out[+b.dataset.s];const before=ratio(eff(card,'normal'));push();Object.assign(card,ch);fillForm();render();
   notes.unshift(`${esc(card.name||'Carta')}: ${esc(txt)}. Índice ${fmt(before,2)} → ${fmt(ratio(eff(card,'normal')),2)}`);renderNotes();toast('Cambio aplicado')});
 }
 const REWORKS={
- tropa:c=>[`Que cueste ${Math.max(1,c.elixir-1)} de elixir con 20% menos de vida: más ciclo, menos tanque.`,`Que al morir deje un charco que ralentice un 30% durante 2 s.`,`Que gane carga después de caminar 2 casillas: el primer golpe hace el doble.`,`Que se divida en ${c.cnt>1?'una sola unidad grande':'2 unidades más chicas'} con la misma vida total.`,`Que su daño suba un 15% por cada golpe al mismo objetivo (como un infierno chiquito).`,`Que salte el río y aterrice aturdiendo 0,5 s.`,`Que ${c.tg==='edificios'?'pueda atacar tropas':'solo apunte a edificios'} pero con 40% más de vida.`,`Que tenga un escudo de ${Math.round(c.hp*.2)} que, al romperse, la ponga en furia un 30%.`],
- hechizo:c=>[`Que deje el suelo ardiendo 3 s haciendo ${Math.round(c.dmg*.1)} de daño por segundo.`,`Que empuje a las tropas 1,5 casillas hacia atrás.`,`Que tenga ${fmt(c.rad+1,1)} de radio pero 25% menos de daño.`,`Que congele 1 s a todo lo que no mate.`,`Que cueste 1 menos pero haga solo 15% a las torres.`],
- estructura:c=>[`Que genere un esqueleto cada 5 s mientras está viva.`,`Que dure ${c.life+10} s pero arranque con 15% menos de vida.`,`Que se pueda mover una vez a 3 casillas (como un carrito).`,`Que su daño aumente cuanto más tiempo apunta al mismo enemigo.`,`Que al morir explote haciendo ${Math.round(c.dmg*2)} de daño en área.`]};
+ tropa:c=>[`Que cueste ${Math.max(1,c.elixir-1)} de elixir con 20% menos de vida: más ciclo, menos tanque.`,`Que al morir deje un charco que ralentice un 30% durante 2 s.`,`Que gane carga después de caminar 2 casillas: el primer golpe hace el doble.`,`Que se divida en ${c.cnt>1?'una sola unidad grande':'2 unidades más chicas'} con la misma vida total.`,`Que su daño suba un 15% por cada golpe al mismo objetivo (como un infierno chiquito).`,`Que salte el río y aterrice aturdiendo 0,5 s.`,`Que ${c.tg==='edificios'?'pueda atacar tropas':'solo apunte a edificios'} pero con 40% más de vida.`,`Que tenga un escudo de ${Math.round(c.hp*.2)} que, al romperse, la ponga en furia un 30%.`,`Que en vez de pegar cure ${Math.round(c.dmg*.3)} por segundo a las tropas cercanas (pasa a soporte).`,`Que cuando una tropa aliada muera cerca, gane 10% de vida máxima (se hace más fuerte con el tiempo).`],
+ hechizo:c=>[`Que deje el suelo ardiendo 3 s haciendo ${Math.round(c.dmg*.1)} de daño por segundo.`,`Que empuje a las tropas 1,5 casillas hacia atrás.`,`Que tenga ${fmt(c.rad+1,1)} de radio pero 25% menos de daño.`,`Que congele 1 s a todo lo que no mate.`,`Que cueste 1 menos pero haga solo 15% a las torres.`,`Que cure a tus tropas en el área en vez de dañar a las enemigas.`],
+ estructura:c=>[`Que genere un esqueleto cada 5 s mientras está viva.`,`Que dure ${c.life+10} s pero arranque con 15% menos de vida.`,`Que se pueda mover una vez a 3 casillas (como un carrito).`,`Que su daño aumente cuanto más tiempo apunta al mismo enemigo.`,`Que al morir explote haciendo ${Math.round(c.dmg*2)} de daño en área.`,`Que cure a las tropas aliadas que pasan al lado (una fuente de vida).`]};
 function renderRework(){const l=REWORKS[card.type](card);$('#rework').textContent=l[ridx%l.length]}
 function renderNotes(){$('#notes').innerHTML=notes.length?notes.map(n=>`<li>${n}</li>`).join(''):'<li class="muted">Todavía no aplicaste cambios.</li>';store.set('forja-notas',notes)}
 function renderColl(){
- $('#coll').innerHTML=coll.length?coll.map((c0,i)=>{const c=norm(c0);return`<div class="it"><b>${esc(c.name||'Sin nombre')}</b><div class="muted">${RAR[c.rarity].n} · ${TYPE[c.type]} · ${esc(c.elixir)} de elixir · ${tier(ratio(eff(c,'normal')))[1]}</div><div class="btns" style="margin-top:8px"><button type="button" data-l="${i}">Cargar</button><button type="button" class="ghost" data-d="${i}">Borrar</button></div></div>`}).join(''):'<p class="muted">Todavía no guardaste cartas. Tocá “Guardar en colección”.</p>';
+ $('#coll').innerHTML=coll.length?coll.map((c0,i)=>{const c=norm(c0);return`<div class="it"><b>${esc(c.name||'Sin nombre')}</b><div class="muted">${RAR[c.rarity].n} · ${TYPE[c.type]} · ${esc(c.elixir)} de elixir · ${tierOf(eff(c,'normal'))[1]}</div><div class="btns" style="margin-top:8px"><button type="button" data-l="${i}">Cargar</button><button type="button" class="ghost" data-d="${i}">Borrar</button></div></div>`}).join(''):'<p class="muted">Todavía no guardaste cartas. Tocá “Guardar en colección”.</p>';
  $('#coll').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{push();card=norm(coll[+b.dataset.l]);mode='normal';fillForm();render();location.hash='forja'});
- $('#coll').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;const nm=coll[i].name;coll.splice(i,1);store.set('forja-coleccion',coll);renderColl();if($('#d-coll').checked)renderDuels();toast(`Borrada: ${nm||'carta'}`)});
+ $('#coll').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;const nm=coll[i].name;coll.splice(i,1);store.set('forja-coleccion',coll);renderColl();scOpts();if($('#d-coll').checked)renderDuels();toast(`Borrada: ${nm||'carta'}`)});
 }
 function render(){
  if(mode!=='normal'&&!card[mode].on)mode='normal';
  if(card.catsAuto)card.cats=autoCats(card);
  document.querySelectorAll('#cats input').forEach(el=>el.checked=card.cats.includes(el.value));
  $('#catNote').textContent=card.catsAuto?'Detectadas automáticamente según las stats. Tocá cualquiera para personalizarlas.':'Personalizadas por vos.';
+ $('#purpNote').textContent=PURP[card.purpose][2];
  const sp=card.type==='hechizo',bd=card.type==='estructura';
  document.querySelectorAll('.t-unit').forEach(e=>e.classList.toggle('hide',sp));
  document.querySelectorAll('.t-troop').forEach(e=>e.classList.toggle('hide',card.type!=='tropa'));
@@ -589,7 +804,7 @@ function render(){
  document.querySelectorAll('.t-build').forEach(e=>e.classList.toggle('hide',!bd));
  $('#l-dmg').textContent=sp?'Daño':'Daño por golpe';
  $('.evo-f').classList.toggle('hide',!card.evo.on);$('.hero-f').classList.toggle('hide',!card.hero.on);
- renderCard();renderVerdict();renderLevels();renderDuels();renderDeck();suggestions(ratio(eff(card,'normal')));renderRework();
+ renderCard();renderVerdict();renderLevels();renderDuels();renderCombos();renderDeck();suggestions(ratio(eff(card,'normal')));renderRework();
  const {img,...rest}=card;$('#exp').value=JSON.stringify(rest);
  $('#b-undo').disabled=!undo.length;store.set('forja-actual',card)}
 
@@ -603,6 +818,7 @@ function fillForm(){
 function push(){undo.push(JSON.stringify(card));if(undo.length>40)undo.shift()}
 let lastPush=0;
 $('#f-rarity').innerHTML=Object.entries(RAR).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+$('#f-purpose').innerHTML=Object.entries(PURP).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('#abil').innerHTML=ABIL.map(([k,n,u,def,mn,mx,st])=>`<div class="abr"><label class="chk"><input type="checkbox" value="${k}">${n}</label><div class="abv"><input type="number" data-ab="${k}" min="${mn}" max="${mx}" step="${st}" value="${def}" aria-label="Valor de ${n}"><span>${u}</span></div></div>`).join('');
 $('#cats').innerHTML=CATS.map(([k,n])=>`<label class="chk"><input type="checkbox" value="${k}">${n}</label>`).join('');
 $('#preset').innerHTML+=PRESETS.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
@@ -619,39 +835,42 @@ $('#editor').addEventListener('input',e=>{const el=e.target;
  if(el.type==='number'){const mn=parseFloat(el.min),mx=parseFloat(el.max);if(isFinite(mn)&&v<mn)return;if(isFinite(mx)&&v>mx)return}
  set(card,k,v);
  if(k==='rarity'){const s=RAR[v].s;$('#f-level').min=s;if(card.level<s){card.level=s;$('#f-level').value=s}}
+ if(k==='purpose'&&v==='curador'&&!card.ab.includes('cura')){card.ab.push('cura');card.abv.cura=card.abv.cura||80;fillForm();toast('Le activé la Curación: ponele cuánto cura')}
  if(k==='evo.on'&&v)mode='evo';if(k==='hero.on'&&v)mode='hero';
  render()});
 $('#editor').addEventListener('submit',e=>e.preventDefault());
 $('#b-autocat').onclick=()=>{push();card.catsAuto=true;render();toast('Categorías detectadas')};
 $('#f-img').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas'),k=Math.min(1,420/Math.max(im.width,im.height));cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);push();card.img=cv.toDataURL('image/jpeg',.85);render();toast('Imagen cargada')};im.src=rd.result};rd.readAsDataURL(f)});
 $('#b-noimg').onclick=()=>{push();card.img='';$('#f-img').value='';render()};
-$('#preset').onchange=e=>{if(e.target.value==='')return;push();card=structuredClone(PRESETS[+e.target.value]);mode='normal';e.target.value='';fillForm();render();toast('Ejemplo cargado')};
+$('#preset').onchange=e=>{if(e.target.value==='')return;push();scTouched=false;card=structuredClone(PRESETS[+e.target.value]);mode='normal';e.target.value='';fillForm();render();toast('Ejemplo cargado')};
 $('#b-new').onclick=()=>{push();card=norm({name:'Nueva carta'});mode='normal';fillForm();render()};
 function doUndo(){if(!undo.length)return;card=norm(JSON.parse(undo.pop()));fillForm();render();toast('Deshecho')}
 $('#b-undo').onclick=doUndo;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();doUndo()}});
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;render()});
-$('#d-lv').oninput=()=>{const v=+$('#d-lv').value;if(v>=1&&v<=15)renderDuels()};
+$('#d-lv').oninput=()=>{const v=+$('#d-lv').value;if(v>=1&&v<=15){renderDuels();renderCombos()}};
 $('#d-flt').onchange=renderDuels;$('#d-coll').onchange=renderDuels;
+['#sc-p','#sc-r','#sc-r2'].forEach(s=>$(s).onchange=()=>{scTouched=true;runScenario()});
 $('#b-rework').onclick=()=>{ridx++;renderRework()};
 $('#b-save').onclick=()=>{const i=coll.findIndex(c=>c.name===card.name&&card.name);if(i>=0)coll[i]=structuredClone(card);else coll.unshift(structuredClone(card));
- toast(store.set('forja-coleccion',coll)?'Guardada en tu colección':'No se pudo guardar (la imagen puede ser muy pesada)');renderColl()};
+ toast(store.set('forja-coleccion',coll)?'Guardada en tu colección':'No se pudo guardar (la imagen puede ser muy pesada)');renderColl();scOpts()};
 const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('No se pudo copiar: probá de nuevo')}};
-const unesc=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const unesc=s=>s.replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 $('#b-copy').onclick=()=>copy($('#exp').value,'Código copiado');
 $('#b-copynotes').onclick=()=>copy(notes.map(n=>'• '+unesc(n)).join('\n'),'Notas copiadas');
 $('#b-clearnotes').onclick=()=>{notes=[];renderNotes()};
-$('#b-share').onclick=()=>{const c=eff(card,mode),r=ratio(c),t=tier(r),md=modes(card)[0],dk=$('#decks .it.top b')?.textContent||'';
- const st=c.type==='hechizo'?`Daño ${fmt(Math.round(c.dmg))} · Radio ${fmt(c.rad,1)}`:`Vida ${fmt(Math.round(c.hp))} · Daño ${fmt(Math.round(c.dmg))} · ${fmt(c.hs,1)} s · ${TGN[c.tg]}`;
- const ab=abTxt(card);
- copy([`🃏 ${card.name||'Sin nombre'} — ${RAR[card.rarity].n} · ${TYPE[card.type]} · ${card.elixir} de elixir`,st+' (nivel 11)',card.desc,ab.length?'Habilidades: '+ab.join(' · '):'',`Veredicto: ${t[1]} (${fmt(r,2)})`,dk,`Mejor modo: ${md.n}`].filter(Boolean).join('\n'),'Resumen copiado')};
+$('#b-share').onclick=()=>{const c=eff(card,mode),r=ratio(c),t=tier(rel(c,r)),md=modes(card)[0],dk=$('#decks .it.top b')?.textContent||'',ct=counters(c,11),a=arena(card),p=player(card);
+ const st=c.type==='hechizo'?`Daño ${fmt(Math.round(c.dmg))} · Radio ${fmt(c.rad,1)}`:`Vida ${fmt(Math.round(c.hp))}${c.dmg>0?` · Daño ${fmt(Math.round(c.dmg))} · ${fmt(c.hs,1)} s · ${TGN[c.tg]}`:''}`;
+ const ab=abTxt(card),why=explain(c).filter(x=>Math.abs(x[0])>4).sort((x,y)=>Math.abs(y[0])-Math.abs(x[0])).slice(0,3).map(x=>'  · '+unesc(x[1]));
+ copy([`🃏 ${card.name||'Sin nombre'} — ${RAR[card.rarity].n} · ${TYPE[card.type]} · ${card.elixir} de elixir`,`Propósito: ${PURP[card.purpose][0]}`,st+' (nivel 11)',card.desc,ab.length?'Habilidades: '+ab.join(' · '):'',`Veredicto: ${t[1]} (${fmt(r,2)})`,why.length?'Por qué:\n'+why.join('\n'):'',
+  ct.beats.length?'Le hace counter a: '+ct.beats.map(x=>x[0]).join(', '):'',ct.beaten.length?'La counterean: '+ct.beaten.map(x=>x[0]).join(', '):'',dk,`Mejor modo: ${md.n}`,`Arena: ${a.n} · ${p.n}`].filter(Boolean).join('\n'),'Resumen copiado')};
 $('#b-imp').onclick=()=>{try{const o=JSON.parse($('#imp').value);if(typeof o!=='object'||!o)throw 0;push();card=norm(o);card.img='';mode='normal';fillForm();render();toast('Carta importada')}catch(e){toast('Ese código no es válido')}};
 
 // Arranque
 coll=store.get('forja-coleccion',[]);if(!Array.isArray(coll))coll=[];notes=store.get('forja-notas',[]);if(!Array.isArray(notes))notes=[];
 const saved=store.get('forja-actual',null);
 if(saved&&typeof saved==='object')card=norm(saved);
-fillForm();render();renderNotes();renderColl();
+scOpts();fillForm();render();renderNotes();renderColl();
 }
 </script>
 </body>
